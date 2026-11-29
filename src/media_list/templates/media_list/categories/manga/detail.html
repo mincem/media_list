@@ -17,7 +17,7 @@
 
       <button id="action-swap-titles" type="button" class="btn btn-primary"
               data-url="{% category_url object.get_category 'swap_titles' object.id %}">
-        <i class="fas fa-exchange-alt"></i>
+        <i class="fa-solid fa-right-left"></i>
       </button>
     </h6>
   {% endif %}
@@ -126,7 +126,7 @@
   {% if object.baka_id %}
     <a class="btn btn-baka btn-sm media-link" href="{{ object.baka_url }}" target="_blank" rel="noopener">
       Mangaupdates page
-      <i class="fas fa-external-link-alt"></i>
+      <i class="fa-solid fa-up-right-from-square"></i>
     </a>
   {% endif %}
 {% endblock extra_links %}

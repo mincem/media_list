@@ -18,7 +18,7 @@ class DataTableView {
       paging: false,
       scrollY: '72vh',
       scrollCollapse: true,
-      sDom: 'ltipr', // Everything except search box
+      layout: {topStart: null, topEnd: null}, // No page length selector (paging is off) or search box
     };
   }
 }

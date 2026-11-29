@@ -88,11 +88,11 @@ table .fa-check {
     color: green;
 }
 
-table .fa-times {
+table .fa-xmark {
     color: red;
 }
 
-.fa-edit, .fa-trash {
+.fa-pen-to-square, .fa-trash {
     color: black;
 }
 
