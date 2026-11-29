@@ -7,7 +7,7 @@
     {{ object }}
 
     {% if object.external_info.year %}
-      <span class="badge badge-info">{{ object.external_info.year }}</span>
+      <span class="badge text-bg-info">{{ object.external_info.year }}</span>
     {% endif %}
   </h4>
 
@@ -17,7 +17,7 @@
 
       <button id="action-swap-titles" type="button" class="btn btn-primary"
               data-url="{% category_url object.get_category 'swap_titles' object.id %}">
-        <i class="fas fa-exchange-alt"></i>
+        <i class="fa-solid fa-right-left"></i>
       </button>
     </h6>
   {% endif %}
@@ -27,7 +27,7 @@
 {% block description %}
   <p class="media-genres">
     {% for genre in object.external_info.genres.all %}
-      <span class="badge badge-info">{{ genre }}</span>
+      <span class="badge text-bg-info">{{ genre }}</span>
     {% endfor %}
   </p>
 
@@ -77,7 +77,7 @@
     {% if object.external_info %}
       {% if object.external_info.single_author %}
         <li class="md-column">
-          <b>Author:</b> <span class="badge badge-info">{{ object.external_info.single_author }}</span>
+          <b>Author:</b> <span class="badge text-bg-info">{{ object.external_info.single_author }}</span>
         </li>
       {% else %}
         <li class="md-column">
@@ -126,7 +126,7 @@
   {% if object.baka_id %}
     <a class="btn btn-baka btn-sm media-link" href="{{ object.baka_url }}" target="_blank" rel="noopener">
       Mangaupdates page
-      <i class="fas fa-external-link-alt"></i>
+      <i class="fa-solid fa-up-right-from-square"></i>
     </a>
   {% endif %}
 {% endblock extra_links %}

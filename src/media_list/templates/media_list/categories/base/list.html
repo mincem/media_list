@@ -15,7 +15,7 @@
 
     <article class="main-content">
       <div id="media-list">
-        <table class="table table-hover table-bordered table-responsive" id="media-list-table">
+        <table class="table table-hover table-bordered" id="media-list-table">
           <thead>
           <tr>
             {% block table_header_row %}{% endblock table_header_row %}
@@ -42,21 +42,19 @@
 
   {% block category_js %}{% endblock category_js %}
 
-  <script src="{% static 'media_list/js/list.js' %}"></script>
-
   <script src="{% static 'media_list/js/datatable.js' %}"></script>
 
   <script src="{% static 'media_list/js/detailView.js' %}"></script>
 
   <script src="{% static 'media_list/js/rangeField.js' %}"></script>
 
+  <script src="{% static 'media_list/js/list.js' %}"></script>
+
   {% if series_id %}
     <script>
-      $(document).ready(function () {
-        let seriesID = {{ series_id }};
-        let viewURL = "{% category_url object_list.0.get_category 'detail' series_id|default:0 %}";
-        if (seriesID) renderDetailView(seriesID, viewURL);
-      });
+      let seriesID = {{ series_id }};
+      let viewURL = "{% category_url object_list.0.get_category 'detail' series_id|default:0 %}";
+      if (seriesID) renderDetailView(seriesID, viewURL);
     </script>
   {% endif %}
 {% endblock %}

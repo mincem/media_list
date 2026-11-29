@@ -10,11 +10,11 @@
     template: `
       <div>
         <a :href="link.url" target="_blank" rel="noopener" class="batch-preview-url" :class="{'deleted-url': deleted}">
-          [[link.url]] <i class="fas fa-external-link-alt"></i>
+          [[link.url]] <i class="fa-solid fa-up-right-from-square"></i>
         </a>
 
         <button class="text-button batch-preview-url-delete" type="button" @click="toggleDelete">
-          <i class="fas fa-times"></i>
+          <i class="fa-solid fa-xmark"></i>
         </button>
       </div>
     `,

@@ -10,7 +10,7 @@
 
   <div class="list-filter">
     <div class="input-group">
-      <select class="custom-select" id="list-filter-by-source">
+      <select class="form-select" id="list-filter-by-source">
         <option selected value="">Filter by source...</option>
         {% for source in sources %}
           <option value="{{ source }}">{{ source }}</option>
@@ -22,18 +22,15 @@
   <div class="list-filter">
     <span class="list-filter-title">Completed:</span>
 
-    <div class="btn-group btn-group-toggle" data-toggle="buttons" id="list-filter-by-completed">
-      <label class="btn btn-primary btn-sm active">
-        <input checked name="filter-by-completed" type="radio" value=""> Any
-      </label>
+    <div class="btn-group" role="group" id="list-filter-by-completed">
+      <input class="btn-check" id="filter-by-completed-any" checked name="filter-by-completed" type="radio" value="" autocomplete="off">
+      <label class="btn btn-primary btn-sm" for="filter-by-completed-any">Any</label>
 
-      <label class="btn btn-primary btn-sm">
-        <input name="filter-by-completed" type="radio" value="True"> Yes
-      </label>
+      <input class="btn-check" id="filter-by-completed-true" name="filter-by-completed" type="radio" value="True" autocomplete="off">
+      <label class="btn btn-primary btn-sm" for="filter-by-completed-true">Yes</label>
 
-      <label class="btn btn-primary btn-sm">
-        <input name="filter-by-completed" type="radio" value="False"> No
-      </label>
+      <input class="btn-check" id="filter-by-completed-false" name="filter-by-completed" type="radio" value="False" autocomplete="off">
+      <label class="btn btn-primary btn-sm" for="filter-by-completed-false">No</label>
     </div>
   </div>
 
@@ -41,18 +38,15 @@
   <div class="list-filter">
     <span class="list-filter-title">Has info:</span>
 
-    <div class="btn-group btn-group-toggle" data-toggle="buttons" id="list-filter-by-baka-info">
-      <label class="btn btn-primary btn-sm active">
-        <input checked name="filter-by-baka-info" type="radio" value=""> Any
-      </label>
+    <div class="btn-group" role="group" id="list-filter-by-baka-info">
+      <input class="btn-check" id="filter-by-baka-info-any" checked name="filter-by-baka-info" type="radio" value="" autocomplete="off">
+      <label class="btn btn-primary btn-sm" for="filter-by-baka-info-any">Any</label>
 
-      <label class="btn btn-primary btn-sm">
-        <input name="filter-by-baka-info" type="radio" value="True"> Yes
-      </label>
+      <input class="btn-check" id="filter-by-baka-info-true" name="filter-by-baka-info" type="radio" value="True" autocomplete="off">
+      <label class="btn btn-primary btn-sm" for="filter-by-baka-info-true">Yes</label>
 
-      <label class="btn btn-primary btn-sm">
-        <input name="filter-by-baka-info" type="radio" value="False"> No
-      </label>
+      <input class="btn-check" id="filter-by-baka-info-false" name="filter-by-baka-info" type="radio" value="False" autocomplete="off">
+      <label class="btn btn-primary btn-sm" for="filter-by-baka-info-false">No</label>
     </div>
   </div>
 </div>

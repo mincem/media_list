@@ -1,10 +1,8 @@
-$(document).ready(function () {
-  document.detailView = new DetailView();
-  document.dataTableView = new DataTableView(
-    $('#media-list-table'),
-    dataTableColumns,
-    filterEvents
-  );
+document.detailView = new DetailView();
+document.dataTableView = new DataTableView(
+  document.getElementById('media-list-table'),
+  dataTableColumns,
+  filterEvents
+);
 
-  $('.ml-row').click(renderDetailView);
-});
+document.querySelectorAll('.ml-row').forEach((row) => row.addEventListener('click', renderDetailView));

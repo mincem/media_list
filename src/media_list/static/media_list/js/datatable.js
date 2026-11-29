@@ -1,7 +1,7 @@
 class DataTableView {
-  constructor($element, columns, eventBindings) {
+  constructor(element, columns, eventBindings) {
     this.dataTableColumns = columns;
-    this.table = $element.DataTable(this.dataTableOptions());
+    this.table = new DataTable(element, this.dataTableOptions());
     this.bindEvents(eventBindings);
   }
 
@@ -18,7 +18,7 @@ class DataTableView {
       paging: false,
       scrollY: '72vh',
       scrollCollapse: true,
-      sDom: 'ltipr', // Everything except search box
+      layout: {topStart: null, topEnd: null}, // No page length selector (paging is off) or search box
     };
   }
 }

@@ -46,11 +46,11 @@
 
       <td class="ml-cell-staff">
         {% for member in object.external_info.staff %}
-          <span class="badge badge-info">{{ member }}</span>
+          <span class="badge text-bg-info">{{ member }}</span>
         {% endfor %}
 
         {% if object.external_info.has_extra_staff %}
-          <span class="badge badge-info">...</span>
+          <span class="badge text-bg-info">...</span>
         {% endif %}
       </td>
 
@@ -61,7 +61,7 @@
       <td class="ml-cell-volumes {{ object.is_completed|yesno:"complete,incomplete" }}"
           data-order="{{ object.volumes }}" data-search="{{ object.is_completed }}">
         {{ object.display_volumes }}
-        <i class="fas fa-{{ object.is_completed|yesno:"check,times" }}"></i>
+        <i class="fa-solid fa-{{ object.is_completed|yesno:"check,xmark" }}"></i>
       </td>
 
       <td class="ml-cell-interest text-center" data-search="{{ object.interest }}">
@@ -79,11 +79,11 @@
       <td>
         <div class="d-flex justify-content-around">
           <a href="{% category_url object.get_category 'edit' object.id %}">
-            <i class="fas fa-edit"></i>
+            <i class="fa-solid fa-pen-to-square"></i>
           </a>
 
           <a href="{% category_url object.get_category 'delete' object.id %}">
-            <i class="fas fa-trash"></i>
+            <i class="fa-solid fa-trash"></i>
           </a>
         </div>
       </td>

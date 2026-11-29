@@ -1,11 +1,11 @@
-{% load widget_tweaks %}
-
 <div class="col-4">
   <div class="row">
-    <div class="col-9 col-form-label text-right">
+    <div class="col-9 col-form-label text-end">
       {{ field.label_tag }}
     </div>
 
-    {{ field|add_class:'form-control col-3' }}
+    <div class="col-3 boolean-field">
+      {% include 'media_list/categories/base/form/_widget.html' with field=field only %}
+    </div>
   </div>
 </div>

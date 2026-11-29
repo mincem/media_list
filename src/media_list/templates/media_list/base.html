@@ -7,10 +7,12 @@
 <head>
   <title>{% block title %}Media List{% endblock title %} - Media List</title>
 
-  <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.3.1/css/bootstrap.min.css"
-        integrity="sha384-ggOyR0iXCbMQv3Xipma34MD+dH/1fQ784/j6cY/iJTQUOhcWr7x9JvoRxT2MZw1T" crossorigin="anonymous">
-  <link rel="stylesheet" type="text/css"
-        href="https://cdn.datatables.net/v/bs4/dt-1.10.18/b-1.5.6/fh-3.1.4/datatables.min.css"/>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css"
+        integrity="sha384-yEPZ7jP9S0QKiUQ0m3jjsO4ProIW7wvR9gXkI7JOGa2XVsw53Yke2bsdkBbjmmiX" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdn.datatables.net/3.1.6/css/dataTables.bootstrap5.min.css"
+        integrity="sha384-OZKa6QSlaaq/LGR1sBFkYhC0c/nacIFh1chsblhDUxggC9Zb0XLEEMs95i1Kydnt" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css"
+        integrity="sha384-nRgPTkuX86pH8yjPJUAFuASXQSSl2/bBUiNV47vSYpKFxHJhbcrGnmlYpYJMeD7a" crossorigin="anonymous">
   <link rel="stylesheet" type="text/css" href="{% static 'media_list/css/style.css' %}">
   <link rel="shortcut icon" type="image/png" href="{% static 'favicon.ico' %}"/>
 
@@ -20,44 +22,46 @@
 <body>
 
 <nav class="navbar sticky-top navbar-expand-lg navbar-light bg-light">
-  <a class="navbar-brand" href="{% url 'landing' %}">Media Lists</a>
+  <div class="container-fluid">
+    <a class="navbar-brand" href="{% url 'landing' %}">Media Lists</a>
 
-  <div class="collapse navbar-collapse">
-    <ul class="navbar-nav mr-auto">
-      <li class="nav-item dropdown">
-        <a class="nav-link dropdown-toggle" href="#" role="button" data-toggle="dropdown">
-          Lists
-        </a>
+    <div class="collapse navbar-collapse">
+      <ul class="navbar-nav me-auto">
+        <li class="nav-item dropdown">
+          <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+            Lists
+          </a>
 
-        <div class="dropdown-menu">
-          {% for category in categories %}
-            <a class="dropdown-item" href="{% category_url category 'list' %}">
-              {{ category.verbose_name_plural|title }}
-            </a>
-          {% endfor %}
-        </div>
-      </li>
+          <div class="dropdown-menu">
+            {% for category in categories %}
+              <a class="dropdown-item" href="{% category_url category 'list' %}">
+                {{ category.verbose_name_plural|title }}
+              </a>
+            {% endfor %}
+          </div>
+        </li>
 
-      <li class="nav-item dropdown">
-        <a class="nav-link dropdown-toggle" href="#" role="button" data-toggle="dropdown">
-          Create
-        </a>
+        <li class="nav-item dropdown">
+          <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+            Create
+          </a>
 
-        <div class="dropdown-menu">
-          {% for category in categories %}
-            <a class="dropdown-item" href="{% category_url category 'create' %}">
-              New {{ category.verbose_name|title }}
-            </a>
-          {% endfor %}
-        </div>
-      </li>
+          <div class="dropdown-menu">
+            {% for category in categories %}
+              <a class="dropdown-item" href="{% category_url category 'create' %}">
+                New {{ category.verbose_name|title }}
+              </a>
+            {% endfor %}
+          </div>
+        </li>
 
-      <li class="nav-item">
-        <a class="nav-link" href="{% url 'admin:index' %}">
-          Admin
-        </a>
-      </li>
-    </ul>
+        <li class="nav-item">
+          <a class="nav-link" href="{% url 'admin:index' %}">
+            Admin
+          </a>
+        </li>
+      </ul>
+    </div>
   </div>
 </nav>
 
@@ -68,16 +72,12 @@
   </div>
 </div>
 
-<script src="https://code.jquery.com/jquery-3.3.1.min.js" crossorigin="anonymous"
-        integrity="sha256-FgpCb/KJQlLNfOu91ta32o/NMZxltwRo8QtmkMRdAu8="></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.14.7/umd/popper.min.js" crossorigin="anonymous"
-        integrity="sha384-UO2eT0CpHqdSJQ6hJty5KVphtPhzWj9WO1clHTMGa3JDZwrnQq4sF86dIHNDz0W1"></script>
-<script src="https://stackpath.bootstrapcdn.com/bootstrap/4.3.1/js/bootstrap.min.js" crossorigin="anonymous"
-        integrity="sha384-JjSmVgyd0p3pXB1rRibZUAYoIIy6OrQ6VrjIEaFf/nJGzIxFDsf4x0xIM+B07jRM"></script>
-<script defer src="https://use.fontawesome.com/releases/v5.8.1/js/all.js" crossorigin="anonymous"
-        integrity="sha384-g5uSoOSBd7KkhAMlnQILrecXvzst9TdC09/VM+pjDTCM+1il8RHz5fKANTFFb+gQ"></script>
-<script type="text/javascript"
-        src="https://cdn.datatables.net/v/bs4/dt-1.10.18/b-1.5.6/fh-3.1.4/datatables.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.bundle.min.js" crossorigin="anonymous"
+        integrity="sha384-WyOxWvTyr1QaMPfiPJSv76iReVthorl5uWlFtZPyK0IEB0hGzo9y5Bp9mYanr8Bu"></script>
+<script src="https://cdn.datatables.net/3.1.6/js/dataTables.min.js" crossorigin="anonymous"
+        integrity="sha384-rVfYp8STHLI/DT3kKVVklJV5zZ6ftcylQbUjoULxlqrbHGJeZe9YcPLFMm10o2iM"></script>
+<script src="https://cdn.datatables.net/3.1.6/js/dataTables.bootstrap5.min.js" crossorigin="anonymous"
+        integrity="sha384-2JCJ65zPWIsFF9Flk2ZSwukEbtRkZygX6+sTerFFqbL7dwPDVsMf2FR3r3XDAub0"></script>
 
 {% block extra_js %}{% endblock %}
 

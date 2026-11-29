@@ -7,7 +7,7 @@
     {{ object }}
 
     {% if object.external_info.year %}
-      <span class="badge badge-info">{{ object.external_info.year }}</span>
+      <span class="badge text-bg-info">{{ object.external_info.year }}</span>
     {% endif %}
   </h4>
 
@@ -17,7 +17,7 @@
 
       <button id="action-swap-titles" type="button" class="btn btn-primary"
               data-url="{% category_url object.get_category 'swap_titles' object.id %}">
-        <i class="fas fa-exchange-alt"></i>
+        <i class="fa-solid fa-right-left"></i>
       </button>
     </h6>
   {% endif %}
@@ -26,7 +26,7 @@
 {% block description %}
   <p class="media-genres">
     {% for genre in object.external_info.genres.all %}
-      <span class="badge badge-info">{{ genre }}</span>
+      <span class="badge text-bg-info">{{ genre }}</span>
     {% endfor %}
   </p>
 
@@ -85,7 +85,7 @@
       <li class="md-column">
         <b>Cast:</b>
         {% for cast_member in object.external_info.ordered_cast.all %}
-          <span class="badge" title="as {{ cast_member.role }}">{{ cast_member }}</span>
+          <span class="badge text-body" title="as {{ cast_member.role }}">{{ cast_member }}</span>
         {% endfor %}
       </li>
     {% endif %}
@@ -94,7 +94,7 @@
       <li class="md-column">
         <b>Director:</b>
         {% for director in object.external_info.directors.all %}
-          <span class="badge">{{ director }}</span>
+          <span class="badge text-body">{{ director }}</span>
         {% endfor %}
       </li>
     {% endif %}
@@ -129,7 +129,7 @@
   {% if object.imdb_id %}
     <a class="btn btn-sm media-link" href="{{ object.external_url }}" target="_blank" rel="noopener">
       IMDb page
-      <i class="fas fa-external-link-alt"></i>
+      <i class="fa-solid fa-up-right-from-square"></i>
     </a>
   {% endif %}
 {% endblock extra_links %}
