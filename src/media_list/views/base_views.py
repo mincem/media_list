@@ -1,6 +1,8 @@
 from django.http import HttpResponse
 from django.urls import reverse_lazy
+from django.utils.decorators import method_decorator
 from django.views import generic
+from django.views.decorators.csrf import ensure_csrf_cookie
 from extra_views import CreateWithInlinesView, UpdateWithInlinesView
 
 from ..data_fetchers import ExternalItemFetcher, ExternalItemFetchError
@@ -11,6 +13,7 @@ class LandingView(generic.TemplateView):
     template_name = 'media_list/landing.html'
 
 
+@method_decorator(ensure_csrf_cookie, name='dispatch')
 class CollectionView(generic.ListView):
     def get_sources(self):
         if not self.model.source_class:
