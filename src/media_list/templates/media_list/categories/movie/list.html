@@ -17,7 +17,7 @@
         data-series-id="{{ object.id }}" data-source="{{ object.source }}">
       <td class="ml-cell-thumbnail">
         {% if object.external_info.image %}
-          <img src="{{ object.external_info.image|thumbnail_url:'list' }}" alt="{{ object.title }}"/>
+          <img src="{{ object.external_info.image|thumbnail_url:'list' }}" alt="{{ object.title }}" loading="lazy"/>
         {% endif %}
       </td>
 

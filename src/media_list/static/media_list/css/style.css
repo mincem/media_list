@@ -253,6 +253,13 @@ table .fa-xmark {
     flex-wrap: wrap;
 }
 
+/* Lets the browser skip laying out and painting tiles that are off screen. The intrinsic size is the tile's
+   (140x200 image plus 5px margins), so the scrollbar stays right before a tile is first drawn. */
+.media-grid-item {
+    content-visibility: auto;
+    contain-intrinsic-size: 150px 210px;
+}
+
 .grid-thumbnail {
     margin: 5px;
 }

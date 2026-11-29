@@ -20,7 +20,8 @@
           <div class="media-grid-item" data-url="{% category_url object.get_category 'detail' object.id %}"
                data-series-id="{{ object.id }}">
             <div class="grid-thumbnail">
-              <img src="{{ object.image_url }}" alt="{{ object.title }}" title="{{ object.title }}"/>
+              <img src="{% if object.external_info.image %}{{ object.external_info.image|thumbnail_url:'grid' }}{% else %}{{ object.image_url }}{% endif %}"
+                   alt="{{ object.title }}" title="{{ object.title }}" loading="lazy"/>
             </div>
           </div>
         {% endfor %}
