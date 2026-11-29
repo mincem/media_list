@@ -2,7 +2,7 @@ class DetailView {
   constructor() {
     this.mediaSeries = null;
     this.viewURL = null;
-    this.$modal = $('#details-modal');
+    this.modal = document.getElementById('details-modal');
   }
 
   register(mediaSeries, viewURL) {
@@ -12,14 +12,24 @@ class DetailView {
 
   render() {
     if (!this.mediaSeries || !this.viewURL) return;
-    $.ajax({
-      url: this.viewURL,
-      type: 'get',
-      dataType: 'html',
-      success: (htmlData) => {
-        this.display(htmlData);
-      }
-    });
+    this.request(this.viewURL);
+  }
+
+  // Fetches HTML for the modal and displays it. Calls onError(response) if the request fails;
+  // response is null when the server could not be reached.
+  request(url, formData = null, onError = () => {}) {
+    const options = formData ? {method: 'POST', body: formData} : {};
+    fetch(url, options)
+      .then((response) => {
+        if (!response.ok) return onError(response);
+        return response.text().then((htmlData) => this.display(htmlData));
+      })
+      .catch(() => onError(null));
+  }
+
+  withCSRFToken(formData = new FormData()) {
+    formData.append('csrfmiddlewaretoken', getCookie('csrftoken'));
+    return formData;
   }
 
   showLoadingAnimation(button) {
@@ -31,15 +41,14 @@ class DetailView {
     button.insertAdjacentElement('afterend', loadingAnimation);
   }
 
-  hideLoadingAnimation($button) {
-    $button
-      .show()
-      .siblings('.loading-button').remove();
+  hideLoadingAnimation(button) {
+    button.style.display = '';
+    button.parentElement.querySelectorAll(':scope > .loading-button').forEach((element) => element.remove());
   }
 
   display(htmlData) {
-    this.$modal.find('.modal-content').html(htmlData);
-    bootstrap.Modal.getOrCreateInstance(this.$modal[0]).show();
+    this.modal.querySelector('.modal-content').innerHTML = htmlData;
+    bootstrap.Modal.getOrCreateInstance(this.modal).show();
     this.displayInterestForm();
     const findBakaIDButton = document.getElementById('action-find-external-id');
     findBakaIDButton && findBakaIDButton.addEventListener('click', (event) => {
@@ -64,12 +73,12 @@ class DetailView {
   }
 
   displayInterestForm() {
-    let $interestForm = this.$modal.find('.media-interest-form');
-    new RangeField($interestForm);
-    this.$modal.find('.media-interest').click(() => {
-      $interestForm.css('display', 'flex');
+    const interestForm = this.modal.querySelector('.media-interest-form');
+    new RangeField(interestForm);
+    this.modal.querySelector('.media-interest').addEventListener('click', () => {
+      interestForm.style.display = 'flex';
     });
-    $interestForm.submit((event) => {
+    interestForm.addEventListener('submit', (event) => {
       this.updateInterest(event);
     });
   }
@@ -84,55 +93,23 @@ class DetailView {
 
   postExternalAction(button, errorMessage) {
     this.showLoadingAnimation(button);
-    $.ajax({
-      url: button.dataset.url,
-      type: 'POST',
-      dataType: 'html',
-      data: [{
-        name: 'csrfmiddlewaretoken',
-        value: getCookie('csrftoken')
-      }],
-      success: (htmlData) => {
-        this.display(htmlData);
-      },
-      error: (xhr) => {
-        this.hideLoadingAnimation($(button));
-        const isPlainText = (xhr.getResponseHeader('Content-Type') || '').startsWith('text/plain');
-        alert(isPlainText && xhr.responseText ? `${errorMessage}\n${xhr.responseText}` : errorMessage);
-      }
+    this.request(button.dataset.url, this.withCSRFToken(), async (response) => {
+      this.hideLoadingAnimation(button);
+      const isPlainText = response && (response.headers.get('Content-Type') || '').startsWith('text/plain');
+      const responseText = isPlainText ? await response.text() : '';
+      alert(responseText ? `${errorMessage}\n${responseText}` : errorMessage);
     });
   }
 
   swapTitles(event) {
-    $.ajax({
-      url: event.currentTarget.dataset.url,
-      type: 'get',
-      dataType: 'html',
-      success: (htmlData) => {
-        this.display(htmlData);
-      }
-    });
+    this.request(event.currentTarget.dataset.url);
   }
 
   editTitle(event, titleField) {
-    $.ajax({
-      url: event.currentTarget.dataset.url,
-      type: 'POST',
-      dataType: 'html',
-      data: [
-        {
-          name: 'csrfmiddlewaretoken',
-          value: getCookie('csrftoken')
-        },
-        {
-          name: titleField,
-          value: event.currentTarget.dataset.title
-        },
-      ],
-      success: (htmlData) => {
-        this.display(htmlData);
-      }
-    });
+    const button = event.currentTarget;
+    const formData = new FormData();
+    formData.append(titleField, button.dataset.title);
+    this.request(button.dataset.url, this.withCSRFToken(formData));
   }
 
   editMainTitle(event) {
@@ -145,24 +122,13 @@ class DetailView {
 
   updateInterest(event) {
     event.preventDefault();
-    let $form = $(event.target);
-    $.ajax({
-      url: event.target.dataset.url,
-      type: 'post',
-      dataType: 'html',
-      data: $form.serializeArray().concat([{
-        name: 'csrfmiddlewaretoken',
-        value: getCookie('csrftoken')
-      }]),
-      success: (htmlData) => {
-        this.display(htmlData);
-      }
-    });
+    const form = event.target;
+    this.request(form.dataset.url, this.withCSRFToken(new FormData(form)));
   }
 }
 
 function renderDetailView(id, viewURL) {
-  let series_id = Number.isInteger(id) ? id : $(this).data('series-id');
+  let series_id = Number.isInteger(id) ? id : Number(this.dataset.seriesId);
   let series = new MediaSeries(series_id);
   let url = viewURL || this.dataset.url;
   document.detailView.register(series, url);

@@ -1,4 +1,2 @@
-$(document).ready(function () {
-  document.detailView = new DetailView();
-  $('.media-grid-item').click(renderDetailView);
-});
+document.detailView = new DetailView();
+document.querySelectorAll('.media-grid-item').forEach((item) => item.addEventListener('click', renderDetailView));

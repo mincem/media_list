@@ -1,7 +1,7 @@
 class DataTableView {
-  constructor($element, columns, eventBindings) {
+  constructor(element, columns, eventBindings) {
     this.dataTableColumns = columns;
-    this.table = $element.DataTable(this.dataTableOptions());
+    this.table = new DataTable(element, this.dataTableOptions());
     this.bindEvents(eventBindings);
   }
 

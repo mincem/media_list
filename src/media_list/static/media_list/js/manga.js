@@ -1,37 +1,43 @@
+const on = (id, eventName, handler) => document.getElementById(id).addEventListener(eventName, handler);
+
 let bindFilterByTitle = function (table) {
-  $('#list-filter-by-title').keyup((event) => {
+  on('list-filter-by-title', 'keyup', (event) => {
     table.column('title:name').search(event.target.value).draw();
   });
-  $('#list-filter-by-title-clear').click(() => {
-    $('#list-filter-by-title').val('').focus();
+  on('list-filter-by-title-clear', 'click', () => {
+    const input = document.getElementById('list-filter-by-title');
+    input.value = '';
+    input.focus();
     table.column('title:name').search('').draw();
   });
 };
 
 let bindFilterByStaff = function (table) {
-  $('#list-filter-by-staff').keyup((event) => {
+  on('list-filter-by-staff', 'keyup', (event) => {
     table.column('staff:name').search(event.target.value).draw();
   });
-  $('#list-filter-by-staff-clear').click(() => {
-    $('#list-filter-by-staff').val('').focus();
+  on('list-filter-by-staff-clear', 'click', () => {
+    const input = document.getElementById('list-filter-by-staff');
+    input.value = '';
+    input.focus();
     table.column('staff:name').search('').draw();
   });
 };
 
 let bindFilterBySource = function (table) {
-  $('#list-filter-by-source').change((event) => {
+  on('list-filter-by-source', 'change', (event) => {
     table.column('source:name').search(event.target.value).draw();
   });
 };
 
 let bindFilterByCompleted = function (table) {
-  $('#list-filter-by-completed').change((event) => {
+  on('list-filter-by-completed', 'change', (event) => {
     table.column('volumes:name').search(event.target.value).draw();
   });
 };
 
 let bindFilterByBakaInfo = function (table) {
-  $('#list-filter-by-baka-info').change((event) => {
+  on('list-filter-by-baka-info', 'change', (event) => {
     let searchValue;
     if (event.target.value === 'True') searchValue = '\\S';
     else if (event.target.value === 'False') searchValue = '^$';

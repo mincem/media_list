@@ -87,21 +87,22 @@
       },
       send: function () {
         this.sending = true;
-        $.ajax({
-          url: '{% url 'batch' %}',
-          type: 'POST',
-          contentType: 'application/json; charset=utf-8',
-          dataType: 'json',
-          headers: {'X-CSRFToken': getCookie('csrftoken')},
-          data: JSON.stringify({links: this.links.map(link => ({text: link.title, url: link.url}))}),
-          success: (json) => {
+        fetch('{% url 'batch' %}', {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json; charset=utf-8', 'X-CSRFToken': getCookie('csrftoken')},
+          body: JSON.stringify({links: this.links.map(link => ({text: link.title, url: link.url}))}),
+        })
+          .then((response) => {
+            if (!response.ok) throw new Error(response.statusText);
+            return response.json();
+          })
+          .then((json) => {
             this.$emit('batchProcessed', json);
-          },
-          error: () => {
+          })
+          .catch(() => {
             this.sending = false;
             alert("Error!");
-          }
-        });
+          });
       }
     }
   });

@@ -1,15 +1,14 @@
 class RangeField {
-  constructor($element) {
-    this.$element = $element;
-    this.$range_input = this.$element.find('.range-input');
-    this.$value_output = this.$element.find('.value-output');
+  constructor(element) {
+    this.rangeInput = element.querySelector('.range-input');
+    this.valueOutput = element.querySelector('.value-output');
     this.syncValueOutput();
-    this.$range_input.on('input', () => {
+    this.rangeInput.addEventListener('input', () => {
       this.syncValueOutput();
     });
   }
 
   syncValueOutput() {
-    this.$value_output.val(this.$range_input.val());
+    this.valueOutput.value = this.rangeInput.value;
   }
 }
