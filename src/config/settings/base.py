@@ -120,6 +120,9 @@ TEST_RUNNER = 'media_list.tests.runner.TempMediaTestRunner'
 THUMBNAIL_ALIASES = {
     '': {
         'list': {'size': (45, 70), 'crop': True},
+        # Twice the 140x200 grid tile, and not cropped, so the cover keeps its proportions and stays sharp
+        # if the tile is shown larger (high-DPI screens, or a hover effect that enlarges it).
+        'grid': {'size': (280, 400)},
     },
 }
 

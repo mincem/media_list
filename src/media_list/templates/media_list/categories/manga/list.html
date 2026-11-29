@@ -26,32 +26,36 @@
         data-baka-info="{{ object.baka_info_id|yesno:"True,False" }}">
       <td class="ml-cell-thumbnail">
         {% if object.external_info.image %}
-          <img src="{{ object.external_info.image|thumbnail_url:'list' }}" alt="{{ object.title }}"/>
+          <img src="{{ object.external_info.image|thumbnail_url:'list' }}" alt="{{ object.title }}" loading="lazy"/>
         {% endif %}
       </td>
 
       <td data-search="{{ object.source }}">
-        {% if object.source %}
+        {% if object.source and object.source.icon %}
           <img class="source-icon" src="{{ object.source.icon.url }}" alt="{{ object.source }}"
                title="{{ object.source }}">
         {% endif %}
       </td>
 
       <td class="ml-cell-title">
-        <b>{{ object.title }}</b>
-        {% if object.alternate_title %}
-          [{{ object.alternate_title }}]
-        {% endif %}
+        <div class="ml-clamp">
+          <b>{{ object.title }}</b>
+          {% if object.alternate_title %}
+            [{{ object.alternate_title }}]
+          {% endif %}
+        </div>
       </td>
 
       <td class="ml-cell-staff">
-        {% for member in object.external_info.staff %}
-          <span class="badge text-bg-info">{{ member }}</span>
-        {% endfor %}
+        <div class="ml-clamp">
+          {% for member in object.external_info.staff %}
+            <span class="badge text-bg-info">{{ member }}</span>
+          {% endfor %}
 
-        {% if object.external_info.has_extra_staff %}
-          <span class="badge text-bg-info">...</span>
-        {% endif %}
+          {% if object.external_info.has_extra_staff %}
+            <span class="badge text-bg-info">...</span>
+          {% endif %}
+        </div>
       </td>
 
       <td class="text-center">

@@ -15,10 +15,13 @@ class DataTableView {
     return {
       columns: this.dataTableColumns,
       order: [[2, 'asc']],
-      paging: false,
+      // Scroller draws only the rows near the screen, while the scrollbar still covers the whole list.
+      // It places rows by the height of one of them, so all rows must be the same height (see style.css).
+      scroller: true,
       scrollY: '72vh',
       scrollCollapse: true,
-      layout: {topStart: null, topEnd: null}, // No page length selector (paging is off) or search box
+      // No page length selector, search box or paging buttons: the list is one continuous scroll.
+      layout: {topStart: null, topEnd: null, bottomEnd: null},
     };
   }
 }

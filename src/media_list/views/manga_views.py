@@ -13,7 +13,7 @@ class MangaFormMixin(MangaMixin):
 
 
 class MangaListView(MangaMixin, media_views.ListView):
-    pass
+    prefetch_fields = ("baka_info__authors", "baka_info__artists")
 
 
 class MangaGridView(MangaMixin, media_views.GridView):

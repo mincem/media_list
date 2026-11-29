@@ -38,9 +38,10 @@ let bindFilterByCompleted = function (table) {
 
 let bindFilterByBakaInfo = function (table) {
   on('list-filter-by-baka-info', 'change', (event) => {
+    // The searched text is the cell's HTML without tags, untrimmed, so an empty staff cell is whitespace, not ''.
     let searchValue;
     if (event.target.value === 'True') searchValue = '\\S';
-    else if (event.target.value === 'False') searchValue = '^$';
+    else if (event.target.value === 'False') searchValue = '^\\s*$';
     else searchValue = '';
     table.column('staff:name').search(searchValue, true, false).draw();
   });
