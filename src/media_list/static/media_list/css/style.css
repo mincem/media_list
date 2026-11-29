@@ -48,6 +48,17 @@ section.content aside {
     width: 18%;
 }
 
+/* DataTables 2 right-aligns number and date columns, with the sort arrow on the left. Keep them like the rest. */
+table.dataTable th.dt-type-numeric, table.dataTable td.dt-type-numeric,
+table.dataTable th.dt-type-date, table.dataTable td.dt-type-date {
+    text-align: left;
+}
+
+table.dataTable th.dt-type-numeric div.dt-column-header,
+table.dataTable th.dt-type-date div.dt-column-header {
+    flex-direction: row;
+}
+
 table .ml-cell-thumbnail {
     padding: 0;
 }
