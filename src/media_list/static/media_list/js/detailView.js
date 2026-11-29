@@ -39,7 +39,7 @@ class DetailView {
 
   display(htmlData) {
     this.$modal.find('.modal-content').html(htmlData);
-    this.$modal.modal('show');
+    bootstrap.Modal.getOrCreateInstance(this.$modal[0]).show();
     this.displayInterestForm();
     const findBakaIDButton = document.getElementById('action-find-external-id');
     findBakaIDButton && findBakaIDButton.addEventListener('click', (event) => {

@@ -46,11 +46,11 @@
 
       <td class="ml-cell-staff">
         {% for member in object.external_info.staff %}
-          <span class="badge badge-info">{{ member }}</span>
+          <span class="badge text-bg-info">{{ member }}</span>
         {% endfor %}
 
         {% if object.external_info.has_extra_staff %}
-          <span class="badge badge-info">...</span>
+          <span class="badge text-bg-info">...</span>
         {% endif %}
       </td>
 

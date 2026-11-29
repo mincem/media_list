@@ -5,18 +5,16 @@
     {% block modal_title %}{% endblock modal_title %}
   </div>
 
-  <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-    <span aria-hidden="true">&times;</span>
-  </button>
+  <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
 </div>
 
 <div class="modal-body">
-  <div class="dropdown float-right">
-    <button class="text-button" type="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+  <div class="dropdown float-end">
+    <button class="text-button" type="button" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
       <i class="fa-solid fa-ellipsis-vertical"></i>
     </button>
 
-    <div class="dropdown-menu dropdown-menu-right">
+    <div class="dropdown-menu dropdown-menu-end">
       <a class="dropdown-item" href="{% category_url object.get_category 'edit' object.id %}">
         <i class="fa-solid fa-pen-to-square"></i> Edit
       </a>

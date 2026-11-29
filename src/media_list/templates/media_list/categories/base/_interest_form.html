@@ -14,7 +14,7 @@
       data-url="{% category_url object.get_category 'edit_interest' object.id %}">
   <label for="id_interest"></label>
   <input type="range" name="interest" value="{{ object.interest }}" min="0" max="100"
-         class="interest-range range-input form-control-range flex-grow-1" required="" id="id_interest">
+         class="interest-range range-input form-range flex-grow-1" required="" id="id_interest">
 
   <output class="interest-value value-output">{{ object.interest }}</output>
 

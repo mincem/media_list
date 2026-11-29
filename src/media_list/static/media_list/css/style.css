@@ -3,6 +3,15 @@ body {
     background: #eff0f1; /* stackoverflow code background */
 }
 
+/* Bootstrap 5 underlines links by default; keep Bootstrap 4's underline-on-hover. */
+a {
+    text-decoration: none;
+}
+
+a:hover {
+    text-decoration: underline;
+}
+
 h1 {
     text-align: center;
     margin-bottom: 25px;
@@ -68,25 +77,33 @@ table .ml-cell-thumbnail {
     padding: 0;
 }
 
+/* Bootstrap 5 paints table cells from --bs-table-* variables, so colours are set through them.
+   The wrapper selector also covers the header, which DataTables renders in a separate table. */
+#media-list-table_wrapper table {
+    --bs-table-bg: #e6e7e8;
+}
+
 #media-list-table {
-    background: #e6e7e8;
     margin-top: 0;
 }
 
 table .ml-cell-volumes.complete {
-    background-color: #d4f3d1;
-}
-
-table tr:hover .ml-cell-volumes.complete {
-    background-color: #baf2b5;
+    --bs-table-bg: #d4f3d1;
 }
 
 table .ml-cell-volumes.incomplete {
-    background-color: #f2d0d0;
+    --bs-table-bg: #f2d0d0;
+}
+
+/* These cells have their own hover colours instead of Bootstrap's grey overlay. */
+table tr:hover .ml-cell-volumes.complete {
+    --bs-table-bg: #baf2b5;
+    --bs-table-bg-state: transparent;
 }
 
 table tr:hover .ml-cell-volumes.incomplete {
-    background-color: #f2b5b5;
+    --bs-table-bg: #f2b5b5;
+    --bs-table-bg-state: transparent;
 }
 
 table .ml-cell-interest .badge {
@@ -125,6 +142,17 @@ table .fa-xmark {
 
 .external-detail li {
     padding-bottom: 5px;
+}
+
+.boolean-field {
+    display: flex;
+    align-items: center;
+}
+
+.boolean-field .form-check-input {
+    width: 1.75rem;
+    height: 1.75rem;
+    margin: 0;
 }
 
 .centered-flex {
