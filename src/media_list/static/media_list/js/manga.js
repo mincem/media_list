@@ -33,10 +33,10 @@ let bindFilterByCompleted = function (table) {
 let bindFilterByBakaInfo = function (table) {
   $('#list-filter-by-baka-info').change((event) => {
     let searchValue;
-    if (event.target.value === 'True') searchValue = '\S';
+    if (event.target.value === 'True') searchValue = '\\S';
     else if (event.target.value === 'False') searchValue = '^$';
     else searchValue = '';
-    table.column('staff:name').search(searchValue, true).draw();
+    table.column('staff:name').search(searchValue, true, false).draw();
   });
 };
 
