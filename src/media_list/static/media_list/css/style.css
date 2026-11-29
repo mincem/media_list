@@ -19,6 +19,11 @@ section.content aside {
     padding-top: 6px;
 }
 
+section.content .main-content {
+    flex-grow: 1;
+    min-width: 0;
+}
+
 .list-filter {
     margin-bottom: 20px;
 }
