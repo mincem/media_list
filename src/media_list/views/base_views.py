@@ -15,6 +15,15 @@ class LandingView(generic.TemplateView):
 
 @method_decorator(ensure_csrf_cookie, name='dispatch')
 class CollectionView(generic.ListView):
+    # Relations each row reads, prefetched so the page runs the same number of queries however many rows it has.
+    # The source and the external info are always loaded; subclasses add what their template reads beyond that.
+    prefetch_fields = ()
+
+    def get_queryset(self):
+        return super().get_queryset().select_related(
+            "source", self.model.external_info_field
+        ).prefetch_related(*self.prefetch_fields)
+
     def get_sources(self):
         if not self.model.source_class:
             return []

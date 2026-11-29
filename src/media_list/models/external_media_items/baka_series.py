@@ -28,18 +28,24 @@ class BakaSeries(ExternalMediaItem):
     def simple_genre_list(self):
         return ", ".join(str(genre) for genre in self.genres.all())
 
+    # The staff methods read authors and artists through all(), so a queryset that prefetches them
+    # (prefetch_related("baka_info__authors", "baka_info__artists")) runs no further queries.
+
     def single_author(self):
         if self.has_single_author():
-            return self.authors.first()
+            return self.authors.all()[0]
         return None
 
     def has_single_author(self):
-        return self.authors.count() == 1 and self.artists.count() == 1 and self.authors.first() == self.artists.first()
+        authors, artists = list(self.authors.all()), list(self.artists.all())
+        return len(authors) == 1 and len(artists) == 1 and authors[0] == artists[0]
 
     def staff(self):
-        if self.has_single_author():
-            return [self.authors.first()]
-        return [self.authors.first(), self.artists.first()]
+        """The first author and the first artist, or just one of them when they are the same person."""
+        authors, artists = list(self.authors.all()), list(self.artists.all())
+        if len(authors) == 1 and len(artists) == 1 and authors[0] == artists[0]:
+            return authors
+        return authors[:1] + artists[:1]
 
     def has_extra_staff(self):
-        return self.authors.count() + self.artists.count() > 2
+        return len(self.authors.all()) + len(self.artists.all()) > 2

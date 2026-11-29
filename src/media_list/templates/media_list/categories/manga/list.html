@@ -31,7 +31,7 @@
       </td>
 
       <td data-search="{{ object.source }}">
-        {% if object.source %}
+        {% if object.source and object.source.icon %}
           <img class="source-icon" src="{{ object.source.icon.url }}" alt="{{ object.source }}"
                title="{{ object.source }}">
         {% endif %}
