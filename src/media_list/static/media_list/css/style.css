@@ -77,6 +77,34 @@ table .ml-cell-thumbnail {
     padding: 0;
 }
 
+/* Scroller places rows by the height of one of them, so every row must be the same height: the 70px thumbnail plus
+   the 1px border. The image is fixed to that size (small covers give smaller thumbnails), text that could wrap is cut
+   at two lines. */
+#media-list-table tbody tr {
+    height: 71px;
+}
+
+/* Scroller's CSS keeps every cell on one line, which makes long titles and staff lists widen the table past its
+   container, so the header no longer lines up with the body. The clamp below keeps the row height fixed instead. */
+#media-list-table tbody td {
+    white-space: normal;
+}
+
+#media-list-table .ml-cell-thumbnail img {
+    display: block;
+    width: 45px;
+    height: 70px;
+    object-fit: cover;
+}
+
+#media-list-table .ml-clamp {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    overflow: hidden;
+}
+
 /* Bootstrap 5 paints table cells from --bs-table-* variables, so colours are set through them.
    The wrapper selector also covers the header, which DataTables renders in a separate table. */
 #media-list-table_wrapper table {

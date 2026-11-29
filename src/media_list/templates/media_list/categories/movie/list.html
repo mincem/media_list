@@ -29,10 +29,12 @@
       </td>
 
       <td class="ml-cell-title">
-        <b>{{ object.title }}</b>
-        {% if object.alternate_title %}
-          [{{ object.alternate_title }}]
-        {% endif %}
+        <div class="ml-clamp">
+          <b>{{ object.title }}</b>
+          {% if object.alternate_title %}
+            [{{ object.alternate_title }}]
+          {% endif %}
+        </div>
       </td>
 
       <td class="ml-cell-interest text-center" data-search="{{ object.interest }}">
