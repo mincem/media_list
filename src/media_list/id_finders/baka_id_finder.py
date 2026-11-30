@@ -1,10 +1,10 @@
-import re
-from urllib.parse import urlparse, parse_qs
+from urllib.parse import urlparse
 
 import requests
 
 from .external_id_finder import ExternalIDFinder
 from ..models import MangaSeries
+from ..serializers.baka_serializer import BakaSerializer
 
 
 class BakaIDFinder(ExternalIDFinder):
@@ -18,18 +18,10 @@ class BakaIDFinder(ExternalIDFinder):
 
     def get_id(self):
         link = self.link_fetcher.fetch(self.title)
-        url = urlparse(link)
-        alphanumeric_match = re.match(re.compile(r"/series/(\w+)/?.*"), url.path)
-        if not url.hostname == 'www.mangaupdates.com':
+        code = BakaSerializer.code_from_url(link)
+        if urlparse(link).hostname != "www.mangaupdates.com" or code is None:
             raise BakaUrlException(link)
-        if alphanumeric_match:
-            return alphanumeric_match.group(1)
-        if url.path == '/series.html':
-            try:
-                return int(parse_qs(url.query)["id"][0])
-            except KeyError as error:
-                raise BakaUrlException(link) from error
-        raise BakaUrlException(link)
+        return code
 
 
 class BakaSearchRetriever:

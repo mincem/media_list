@@ -12,13 +12,13 @@ from easy_thumbnails.files import get_thumbnailer
 from PIL import Image
 
 from .test_baka_sources import SHINGEKI_CODE, MockBakaApiRetriever, load_sample_json
-from .test_external_manga_fetcher import MOCK_BAKA_CODE, MOCK_BAKA_ID, MOCK_REDIRECT_URL, ShingekiMockBakaRetriever
 from .test_external_movie_fetcher import MockTMDBClient
 from ...data_fetchers import ExternalMangaFetcher, ExternalMovieFetcher
-from ...data_fetchers.baka_sources import BakaApiSource, BakaScraperSource, BakaSourceError
+from ...data_fetchers.baka_sources import BakaApiSource, BakaSourceError
 from ...models import BakaSeries, IMDBMovie, MangaGenre, MangaKeyword, MangaPerson, MangaSeries, Movie
 
 OTHER_CODE = "b2c3d4e"
+ALL_DIGIT_CODE = "1234567"
 
 
 def png_bytes():
@@ -69,7 +69,7 @@ class MangaRefreshTests(TempMediaMixin, TestCase):
         retriever = MockBakaApiRetriever(response=series_json)
         with self.captureOnCommitCallbacks(execute=True):
             info = ExternalMangaFetcher(
-                item=manga, sources=[BakaApiSource(retriever)], image_retriever_class=CoverRetriever,
+                item=manga, source=BakaApiSource(retriever), image_retriever_class=CoverRetriever,
             ).fetch()
         manga.refresh_from_db()
         return info
@@ -183,51 +183,26 @@ class MangaRefreshTests(TempMediaMixin, TestCase):
         old_info.refresh_from_db()
         self.assertTrue(file_exists(old_info.image))
 
+    def test_all_digit_code_is_refreshed_in_place(self):
+        manga = MangaSeries.objects.create(title="Some manga", interest=50, baka_id=ALL_DIGIT_CODE)
+        first_info = self.fetch(manga=manga)
+        refreshed_info = self.fetch(manga=manga)
+        self.assertEqual(ALL_DIGIT_CODE, first_info.baka_id)
+        self.assertEqual(first_info.pk, refreshed_info.pk)
+        self.assertEqual(ALL_DIGIT_CODE, manga.baka_id)
+
     def test_failed_fetch_leaves_manga_and_info_untouched(self):
         info = self.fetch()
         retriever = MockBakaApiRetriever(error=requests.ConnectionError("API down"))
         fetcher = ExternalMangaFetcher(
-            item=self.manga, sources=[BakaApiSource(retriever)], image_retriever_class=CoverRetriever,
+            item=self.manga, source=BakaApiSource(retriever), image_retriever_class=CoverRetriever,
         )
-        with self.assertLogs("media_list.data_fetchers.baka_sources", level="WARNING"):
-            with self.assertRaises(BakaSourceError):
-                fetcher.fetch()
+        with self.assertRaises(BakaSourceError):
+            fetcher.fetch()
         self.manga.refresh_from_db()
         info.refresh_from_db()
         self.assertEqual(info, self.manga.baka_info)
         self.assertEqual("Shingeki no Kyojin", info.title)
-
-
-class OldIdRefreshTests(TempMediaMixin, TestCase):
-    """Refreshing info that was fetched with an old numeric ID, through the scraper's redirect."""
-
-    def fetch(self, manga, final_url=None):
-        retriever = ShingekiMockBakaRetriever(final_url=final_url)
-        with self.captureOnCommitCallbacks(execute=True):
-            info = ExternalMangaFetcher(
-                item=manga, sources=[BakaScraperSource(retriever)], image_retriever_class=CoverRetriever,
-            ).fetch()
-        manga.refresh_from_db()
-        return info
-
-    def test_redirected_numeric_id_is_refreshed_in_place_and_upgraded_on_both(self):
-        manga = MangaSeries.objects.create(title="Attack on Titan", interest=50, baka_id=MOCK_BAKA_ID)
-        old_info = self.fetch(manga)
-        self.assertEqual(MOCK_BAKA_ID, old_info.baka_id)
-
-        refreshed_info = self.fetch(manga, final_url=MOCK_REDIRECT_URL)
-        self.assertEqual(old_info.pk, refreshed_info.pk)
-        self.assertEqual(MOCK_BAKA_CODE, manga.baka_id)
-        self.assertEqual(MOCK_BAKA_CODE, refreshed_info.baka_id)
-
-    def test_info_that_already_has_the_upgraded_code_is_refreshed_in_place(self):
-        manga = MangaSeries.objects.create(title="Attack on Titan", interest=50, baka_id=MOCK_BAKA_ID)
-        old_info = BakaSeries.objects.create(baka_id=MOCK_BAKA_CODE, title="Shingeki no Kyojin")
-        manga.baka_info = old_info
-        manga.save()
-        refreshed_info = self.fetch(manga, final_url=MOCK_REDIRECT_URL)
-        self.assertEqual(old_info.pk, refreshed_info.pk)
-        self.assertEqual(1, BakaSeries.objects.count())
 
 
 class MovieRefreshTests(TempMediaMixin, TestCase):

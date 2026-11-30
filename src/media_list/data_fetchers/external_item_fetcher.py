@@ -30,27 +30,20 @@ class ExternalItemFetcher:
         raise NotImplementedError
 
     def fetch_data(self):
-        """Makes every request to the source (data and cover) and returns the data to store.
-
-        May update the item's external ID (but not save it), e.g. when the source upgraded an old ID.
-        """
+        """Makes every request to the source (data and cover) and returns the data to store."""
         raise NotImplementedError
 
     def fetch(self):
         """Fetches the item's info, stores it, points the item at it and saves the item.
 
-        If the item's info is for the item's external ID (as it was before fetching, or as fetch_data upgraded it), it's
-        updated in place. Otherwise (the ID was changed), new info is created and the old info is deleted, unless
-        another item uses it.
+        If the item's info is for the item's external ID, it's updated in place. Otherwise (the ID was changed), new
+        info is created and the old info is deleted, unless another item uses it.
         Everything is fetched before anything is written, and the writes are made in one transaction. If fetching fails,
         nothing is written.
         """
         current_info = self.item.external_info
-        original_id = self.item.external_id
         data = self.fetch_data()
-        is_refresh = current_info is not None and str(current_info.external_id) in {
-            str(original_id), str(self.item.external_id),
-        }
+        is_refresh = current_info is not None and str(current_info.external_id) == str(self.item.external_id)
         repository = self.repository_class()  # pylint: disable=not-callable  # Set by subclasses
         with transaction.atomic():
             if is_refresh:

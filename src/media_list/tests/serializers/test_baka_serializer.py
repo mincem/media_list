@@ -9,18 +9,13 @@ class MockManga:
 
 
 class TestBakaSerializer(TestCase):
-    def test_numeric_id_url(self):
-        expected = "https://www.mangaupdates.com/series.html?id=12345"
-        url = BakaSerializer.numeric_id_url(12345)
-        self.assertEqual(expected, url)
-
     def test_alphanumeric_code_url(self):
         expected = "https://www.mangaupdates.com/series/a1b2c3d4"
         url = BakaSerializer.alphanumeric_code_url("a1b2c3d4")
         self.assertEqual(expected, url)
 
-    def test_url_with_numeric_id(self):
-        expected = "https://www.mangaupdates.com/series.html?id=12345"
+    def test_url_with_all_digit_code(self):
+        expected = "https://www.mangaupdates.com/series/12345"
         for baka_id in ("12345", 12345):
             with self.subTest(baka_id=baka_id):
                 self.assertEqual(expected, BakaSerializer().url(MockManga(baka_id=baka_id)))
@@ -46,19 +41,6 @@ class TestBakaSerializer(TestCase):
         for url, expected in data.items():
             with self.subTest(url=url):
                 self.assertEqual(expected, BakaSerializer.code_from_url(url))
-
-    def test_upgraded_id_from_redirected_numeric_id(self):
-        final_url = "https://www.mangaupdates.com/series/5b8ska1/tangled-hyungjakga"
-        new_id = BakaSerializer().upgraded_id("150000", final_url)
-        self.assertEqual("5b8ska1", new_id)
-
-    def test_upgraded_id_without_redirect(self):
-        new_id = BakaSerializer().upgraded_id("150000", "https://www.mangaupdates.com/series.html?id=150000")
-        self.assertEqual("150000", new_id)
-
-    def test_upgraded_id_keeps_existing_code(self):
-        new_id = BakaSerializer().upgraded_id("a1b2c3d4", "https://www.mangaupdates.com/series/zzzzzzz/other")
-        self.assertEqual("a1b2c3d4", new_id)
 
 
 class TestBakaCodeFromApiId(TestCase):

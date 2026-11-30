@@ -1,6 +1,6 @@
 import json
 
-from .baka_sources import fetch_from_sources
+from .baka_sources import BakaApiSource
 from .external_item_fetcher import ExternalItemFetcher
 from ..models import MangaSeries
 from ..repositories import BakaSeriesRepository
@@ -9,10 +9,9 @@ from ..repositories import BakaSeriesRepository
 class ExternalMangaFetcher(ExternalItemFetcher):
     repository_class = BakaSeriesRepository
 
-    def __init__(self, item, sources=None, image_retriever_class=None):
+    def __init__(self, item, source=None, image_retriever_class=None):
         super().__init__(item, image_retriever_class)
-        self.sources = sources
-        self.source_result = None
+        self.source = source or BakaApiSource()
 
     @classmethod
     def accepts(cls, item):
@@ -22,16 +21,8 @@ class ExternalMangaFetcher(ExternalItemFetcher):
         return json.dumps(self.fetch_data(), indent=2, default=str)
 
     def fetch_data(self):
-        result = self.fetch_series()
-        # Lazy upgrade: if an old numeric ID was redirected to a code URL, keep the code.
-        self.item.baka_id = result.baka_id
-        series_data = dict(result.series_data)
+        series_data = dict(self.source.fetch(self.item.baka_id))
         image_url = series_data.pop("image_url")
         if image_url is not None:
             series_data["image"] = self.image_retriever_class(image_url).fetch()
         return series_data
-
-    def fetch_series(self):
-        if self.source_result is None:
-            self.source_result = fetch_from_sources(self.item.baka_id, self.sources)
-        return self.source_result

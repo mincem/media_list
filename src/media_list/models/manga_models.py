@@ -31,6 +31,8 @@ class MangaSeries(MediaItem):
     is_read = models.BooleanField(default=False)
     source = models.ForeignKey("MangaSource", blank=True, null=True, on_delete=models.SET_NULL)
     status = models.CharField(max_length=1, choices=STATUS_CHOICES, default=DEFAULT_STATUS_CHOICE)
+    # The help text is outdated (changing it needs a migration): old numeric IDs are no longer supported. Every ID is
+    # an alphanumeric code, and an all-digit one like "1234" is a code too.
     baka_id = models.CharField(
         max_length=63, blank=True, null=True,
         help_text="Mangaupdates ID: either an old numeric ID or a new alphanumeric code",

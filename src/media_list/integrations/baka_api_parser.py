@@ -2,7 +2,7 @@ from ..serializers.baka_serializer import BakaSerializer
 
 
 class BakaApiParser:
-    """Maps a Mangaupdates API series response to the same data shape BakaPageScraper produces."""
+    """Maps a Mangaupdates API series response to the data the manga repository stores."""
 
     def __init__(self, series_json, baka_id=None):
         self.baka_id = baka_id

@@ -2,7 +2,7 @@ from django.test import TestCase
 
 from ...models import MangaSeries
 
-NUMERIC_ID = 12345
+ALL_DIGIT_CODE = "12345"
 ALPHANUMERIC_ID = "a1b2c3d4"
 
 
@@ -13,13 +13,14 @@ class MangaSeriesTests(TestCase):
         )
         self.manga_series.save()
 
-    def test_external_id_with_numeric_id(self):
+    def test_external_id_with_all_digit_code(self):
         self.assertEqual(None, self.manga_series.external_id)
-        self.manga_series.external_id = NUMERIC_ID
+        self.manga_series.external_id = ALL_DIGIT_CODE
         self.manga_series.save()
         self.manga_series.refresh_from_db()
-        self.assertEqual(str(NUMERIC_ID), self.manga_series.external_id)
-        self.assertEqual(str(NUMERIC_ID), self.manga_series.baka_id)
+        self.assertEqual(ALL_DIGIT_CODE, self.manga_series.external_id)
+        self.assertEqual(ALL_DIGIT_CODE, self.manga_series.baka_id)
+        self.assertEqual("https://www.mangaupdates.com/series/12345", self.manga_series.baka_url())
 
     def test_external_id_with_alphanumeric_id(self):
         self.assertEqual(None, self.manga_series.external_id)

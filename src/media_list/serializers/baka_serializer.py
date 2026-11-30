@@ -8,10 +8,7 @@ BASE_36_DIGITS = "0123456789abcdefghijklmnopqrstuvwxyz"
 
 
 class BakaSerializer:
-
-    @staticmethod
-    def numeric_id_url(baka_id):
-        return f"{BASE_URL}/series.html?id={baka_id}"
+    """Mangaupdates IDs are alphanumeric codes, even all-digit ones like "1234"."""
 
     @staticmethod
     def alphanumeric_code_url(baka_code):
@@ -39,10 +36,6 @@ class BakaSerializer:
         return f"{API_BASE_URL}/series/{cls.api_series_id(baka_code)}"
 
     @staticmethod
-    def is_numeric(baka_id):
-        return str(baka_id).isdigit()
-
-    @staticmethod
     def code_from_url(url):
         match = CODE_PATH_PATTERN.match(urlparse(url).path)
         return match.group(1) if match else None
@@ -53,12 +46,4 @@ class BakaSerializer:
     def url_for_id(self, baka_id):
         if not baka_id:
             raise Exception("Missing external item ID")
-        if self.is_numeric(baka_id):
-            return self.numeric_id_url(baka_id)
         return self.alphanumeric_code_url(baka_id)
-
-    def upgraded_id(self, baka_id, final_url):
-        """Return the alphanumeric code if an old numeric ID was redirected to a code URL; otherwise the ID as-is."""
-        if baka_id and self.is_numeric(baka_id):
-            return self.code_from_url(final_url) or baka_id
-        return baka_id

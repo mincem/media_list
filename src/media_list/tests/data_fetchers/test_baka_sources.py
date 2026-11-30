@@ -1,13 +1,10 @@
 import json
-from unittest import TestCase as SimpleTestCase
+from unittest import TestCase as SimpleTestCase, mock
 
 import requests
-from django.test import TestCase
 
 from .. import SAMPLES_DIR
-from .test_external_manga_fetcher import MockImageRetriever, MockManga, ShingekiMockBakaRetriever
-from ...data_fetchers import ExternalMangaFetcher
-from ...data_fetchers.baka_sources import BakaApiSource, BakaScraperSource, BakaSourceError, fetch_from_sources
+from ...data_fetchers.baka_sources import BakaApiRetriever, BakaApiSource, BakaSourceError
 from ...integrations import BakaApiParser
 from ...serializers.baka_serializer import BakaSerializer
 
@@ -52,6 +49,10 @@ class BakaApiSerializerTests(SimpleTestCase):
             BakaSerializer.api_url(SHINGEKI_CODE),
         )
 
+    def test_all_digit_code_is_base_36_too(self):
+        self.assertEqual(int("1234", 36), BakaSerializer.api_series_id("1234"))
+        self.assertEqual("https://api.mangaupdates.com/v1/series/49360", BakaSerializer.api_url("1234"))
+
 
 class BakaApiParserTests(SimpleTestCase):
     @classmethod
@@ -59,7 +60,7 @@ class BakaApiParserTests(SimpleTestCase):
         super().setUpClass()
         cls.data = BakaApiParser(load_sample_json(), baka_id=SHINGEKI_CODE).parse()
 
-    def test_same_keys_as_scraper(self):
+    def test_keys(self):
         self.assertSetEqual(
             {"baka_id", "title", "genre_names", "keywords", "description", "status", "authors", "artists",
              "year", "original_publisher", "english_publisher", "image_url"},
@@ -130,62 +131,32 @@ class BakaApiParserEdgeCaseTests(SimpleTestCase):
         self.assertEqual("C", data["original_publisher"])
 
 
-class ApiFetcherTests(TestCase):
-    def fetch(self, manga, api_retriever, scraper_retriever=None):
-        scraper_retriever = scraper_retriever or ShingekiMockBakaRetriever()
-        baka_series = ExternalMangaFetcher(
-            item=manga,
-            sources=[BakaApiSource(api_retriever), BakaScraperSource(scraper_retriever)],
-            image_retriever_class=MockImageRetriever,
-        ).fetch()
-        return baka_series, scraper_retriever
+class BakaApiSourceTests(SimpleTestCase):
+    def test_fetch_parses_the_response(self):
+        retriever = MockBakaApiRetriever()
+        data = BakaApiSource(retriever).fetch(SHINGEKI_CODE)
+        self.assertEqual([SHINGEKI_CODE], retriever.requested_codes)
+        self.assertEqual(SHINGEKI_CODE, data["baka_id"])
+        self.assertEqual("Shingeki no Kyojin", data["title"])
 
-    def test_code_is_fetched_from_api(self):
-        api_retriever = MockBakaApiRetriever()
-        baka_series, scraper_retriever = self.fetch(MockManga(baka_id=SHINGEKI_CODE), api_retriever)
-        self.assertEqual([SHINGEKI_CODE], api_retriever.requested_codes)
-        self.assertEqual([], scraper_retriever.requested_urls)
-        self.assertEqual(SHINGEKI_CODE, baka_series.baka_id)
-        self.assertEqual("34 Volumes (Complete)", baka_series.status)
-        self.assertEqual(api_shingeki_english_publisher, baka_series.english_publisher)
-        self.assertSetEqual(api_shingeki_genres, {str(genre) for genre in baka_series.genres.all()})
-        self.assertEqual(220, baka_series.keywords.count())
+    def test_all_digit_code_is_fetched(self):
+        retriever = MockBakaApiRetriever()
+        data = BakaApiSource(retriever).fetch("1234")
+        self.assertEqual(["1234"], retriever.requested_codes)
+        self.assertEqual("1234", data["baka_id"])
 
-    def test_falls_back_to_scraper_when_api_request_fails(self):
-        api_retriever = MockBakaApiRetriever(error=requests.ConnectionError("API down"))
-        with self.assertLogs("media_list.data_fetchers.baka_sources", level="WARNING"):
-            baka_series, scraper_retriever = self.fetch(MockManga(baka_id=SHINGEKI_CODE), api_retriever)
-        self.assertEqual([SHINGEKI_CODE], api_retriever.requested_codes)
-        self.assertEqual([f"https://www.mangaupdates.com/series/{SHINGEKI_CODE}"], scraper_retriever.requested_urls)
-        self.assertEqual("28 Volumes (Ongoing)", baka_series.status)  # From the HTML sample
+    def test_retriever_requests_the_base_36_url(self):
+        with mock.patch("media_list.data_fetchers.baka_sources.requests.get") as get:
+            get.return_value.json.return_value = {"title": "Some title"}
+            BakaApiRetriever.get("1234")
+        get.assert_called_once_with("https://api.mangaupdates.com/v1/series/49360", timeout=30)
 
-    def test_falls_back_to_scraper_when_api_response_is_unexpected(self):
-        api_retriever = MockBakaApiRetriever(response={"unexpected": "shape"})
-        with self.assertLogs("media_list.data_fetchers.baka_sources", level="WARNING"):
-            baka_series, _scraper_retriever = self.fetch(MockManga(baka_id=SHINGEKI_CODE), api_retriever)
-        self.assertEqual("28 Volumes (Ongoing)", baka_series.status)
-
-    def test_numeric_id_skips_api(self):
-        api_retriever = MockBakaApiRetriever()
-        manga = MockManga(baka_id="1234567")
-        baka_series, scraper_retriever = self.fetch(manga, api_retriever)
-        self.assertEqual([], api_retriever.requested_codes)
-        self.assertEqual(["https://www.mangaupdates.com/series.html?id=1234567"], scraper_retriever.requested_urls)
-        self.assertEqual("1234567", baka_series.baka_id)
-
-    def test_scraper_keyword_scores_are_ints_like_the_api(self):
-        result = BakaScraperSource(ShingekiMockBakaRetriever()).fetch(SHINGEKI_CODE)
-        scores = {keyword["name"]: keyword["score"] for keyword in result.series_data["keywords"]}
-        self.assertEqual(153, scores["Giant/s"])
-
-
-class FetchFromSourcesTests(SimpleTestCase):
-    def test_no_accepting_source_raises(self):
+    def test_request_error_is_wrapped(self):
+        retriever = MockBakaApiRetriever(error=requests.ConnectionError("API down"))
         with self.assertRaises(BakaSourceError):
-            fetch_from_sources("1234567", sources=[BakaApiSource(MockBakaApiRetriever())])
+            BakaApiSource(retriever).fetch(SHINGEKI_CODE)
 
-    def test_last_error_is_raised_when_all_sources_fail(self):
-        api_retriever = MockBakaApiRetriever(error=requests.Timeout("slow"))
-        with self.assertLogs("media_list.data_fetchers.baka_sources", level="WARNING"):
-            with self.assertRaises(BakaSourceError):
-                fetch_from_sources(SHINGEKI_CODE, sources=[BakaApiSource(api_retriever)])
+    def test_unexpected_response_is_wrapped(self):
+        retriever = MockBakaApiRetriever(response={"unexpected": "shape"})
+        with self.assertRaises(BakaSourceError):
+            BakaApiSource(retriever).fetch(SHINGEKI_CODE)
