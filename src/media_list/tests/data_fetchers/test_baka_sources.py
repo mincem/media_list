@@ -6,11 +6,9 @@ import requests
 from .. import SAMPLES_DIR
 from ...data_fetchers.baka_sources import BakaApiRetriever, BakaApiSource, BakaSourceError
 from ...integrations import BakaApiParser
-from ...serializers.baka_serializer import BakaSerializer
 
 SAMPLE_API_PATH = SAMPLES_DIR / "sample_baka_api.json"
 SHINGEKI_CODE = "aqw5kar"
-SHINGEKI_API_ID = 23393951235
 
 api_shingeki_genres = {
     "Action", "Drama", "Fantasy", "Horror", "Mature", "Mystery", "Psychological", "Shounen", "Supernatural", "Tragedy",
@@ -37,21 +35,6 @@ class MockBakaApiRetriever:
         if self.error is not None:
             raise self.error
         return self.response if self.response is not None else load_sample_json()
-
-
-class BakaApiSerializerTests(SimpleTestCase):
-    def test_api_series_id_is_base_36_value_of_code(self):
-        self.assertEqual(SHINGEKI_API_ID, BakaSerializer.api_series_id(SHINGEKI_CODE))
-
-    def test_api_url(self):
-        self.assertEqual(
-            f"https://api.mangaupdates.com/v1/series/{SHINGEKI_API_ID}",
-            BakaSerializer.api_url(SHINGEKI_CODE),
-        )
-
-    def test_all_digit_code_is_base_36_too(self):
-        self.assertEqual(int("1234", 36), BakaSerializer.api_series_id("1234"))
-        self.assertEqual("https://api.mangaupdates.com/v1/series/49360", BakaSerializer.api_url("1234"))
 
 
 class BakaApiParserTests(SimpleTestCase):

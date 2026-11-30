@@ -1,4 +1,4 @@
-from ..serializers.baka_serializer import BakaSerializer
+from . import mangaupdates
 
 
 class BakaApiParser:
@@ -54,7 +54,7 @@ class BakaApiParser:
 
 
 def author_code(author_id):
-    return None if author_id is None else BakaSerializer.code_from_api_id(author_id)
+    return None if author_id is None else mangaupdates.code_from_api_id(author_id)
 
 
 def publisher_label(publisher):

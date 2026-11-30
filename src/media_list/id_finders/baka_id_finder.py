@@ -3,7 +3,7 @@ from urllib.parse import urlparse
 from .external_id_finder import ExternalIDFinder, ExternalIDFindError
 from ..models import MangaSeries
 from ..utils import http
-from ..serializers.baka_serializer import BakaSerializer
+from ..integrations import mangaupdates
 
 
 class BakaIDFinder(ExternalIDFinder):
@@ -17,17 +17,15 @@ class BakaIDFinder(ExternalIDFinder):
 
     def get_id(self):
         link = self.link_fetcher.fetch(self.title)
-        code = BakaSerializer.code_from_url(link)
+        code = mangaupdates.code_from_url(link)
         if urlparse(link).hostname != "www.mangaupdates.com" or code is None:
             raise BakaUrlException(link)
         return code
 
 
 class BakaSearchRetriever:
-    SEARCH_URL = "https://api.mangaupdates.com/v1/series/search"
-
     def search(self, series_title):
-        return http.post(self.SEARCH_URL, json={"search": series_title}).json()["results"]
+        return http.post(mangaupdates.SEARCH_URL, json={"search": series_title}).json()["results"]
 
 
 class LinkFetcher:

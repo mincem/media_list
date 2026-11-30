@@ -1,13 +1,12 @@
 from .external_item_fetcher import ExternalItemFetchError
-from ..serializers.baka_serializer import BakaSerializer
-from ..integrations import BakaApiParser
+from ..integrations import BakaApiParser, mangaupdates
 from ..utils import REQUEST_ERRORS, http
 
 
 class BakaApiRetriever:
     @staticmethod
     def get(baka_code):
-        return http.get(BakaSerializer.api_url(baka_code)).json()
+        return http.get(mangaupdates.series_api_url(baka_code)).json()
 
 
 class BakaSourceError(ExternalItemFetchError):

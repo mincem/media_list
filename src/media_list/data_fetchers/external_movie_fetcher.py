@@ -1,8 +1,7 @@
 from .external_item_fetcher import ExternalItemFetcher, ExternalItemFetchError
 from ..models import Movie
 from ..repositories import IMDBMovieRepository
-from ..serializers.tmdb_movie_serializer import TMDBMovieSerializer
-from ..integrations import TMDBClient
+from ..integrations import TMDBClient, TMDBMovieParser
 
 
 class ExternalMovieFetcher(ExternalItemFetcher):
@@ -21,7 +20,7 @@ class ExternalMovieFetcher(ExternalItemFetcher):
         if tmdb_id is None:
             raise MovieNotFoundException(self.item.imdb_id)
         api_movie = self.tmdb_client.movie(tmdb_id)
-        movie_dict = TMDBMovieSerializer(api_movie).serialize()
+        movie_dict = TMDBMovieParser(api_movie).parse()
         movie_dict["imdb_id"] = movie_dict["imdb_id"] or self.item.imdb_id
         return movie_dict
 

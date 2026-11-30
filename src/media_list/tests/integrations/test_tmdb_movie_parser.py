@@ -4,7 +4,7 @@ from datetime import timedelta
 from django.test import TestCase
 
 from .. import SAMPLES_DIR
-from ...serializers.tmdb_movie_serializer import TMDBMovieSerializer
+from ...integrations import TMDBMovieParser
 
 SAMPLE_PATH = SAMPLES_DIR / "sample_tmdb_movie.json"
 
@@ -13,9 +13,9 @@ def sample_movie():
     return json.loads(SAMPLE_PATH.read_text(encoding="utf-8"))
 
 
-class TestTMDBMovieSerializer(TestCase):
+class TestTMDBMovieParser(TestCase):
     def setUp(self):
-        self.movie = TMDBMovieSerializer(sample_movie()).serialize()
+        self.movie = TMDBMovieParser(sample_movie()).parse()
 
     def test_ids(self):
         self.assertEqual(209144, self.movie["imdb_id"])
@@ -63,9 +63,9 @@ class TestTMDBMovieSerializer(TestCase):
         self.assertEqual("https://image.tmdb.org/t/p/original/yuNs09hvpHVU1cBTCAk9zxsL2oW.jpg", self.movie["image_url"])
 
 
-class TestTMDBMovieSerializerWithMissingData(TestCase):
+class TestTMDBMovieParserWithMissingData(TestCase):
     def setUp(self):
-        self.movie = TMDBMovieSerializer({"id": 1, "title": "Unknown"}).serialize()
+        self.movie = TMDBMovieParser({"id": 1, "title": "Unknown"}).parse()
 
     def test_defaults(self):
         self.assertIsNone(self.movie["imdb_id"])
@@ -83,5 +83,5 @@ class TestTMDBMovieSerializerWithMissingData(TestCase):
         self.assertIsNone(self.movie["image_url"])
 
     def test_cast_member_without_character_has_empty_role(self):
-        movie = TMDBMovieSerializer({"credits": {"cast": [{"id": 1, "name": "Someone", "character": None}]}})
-        self.assertEqual("", movie.serialize()["cast"][0]["role"])
+        movie = TMDBMovieParser({"credits": {"cast": [{"id": 1, "name": "Someone", "character": None}]}})
+        self.assertEqual("", movie.parse()["cast"][0]["role"])

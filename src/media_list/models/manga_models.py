@@ -2,7 +2,7 @@ from django.db import models
 
 from .base_models import NamedModel, MediaItem, MediaSource, Person
 from ..categories import manga_category
-from ..serializers.baka_serializer import BakaSerializer
+from ..integrations import mangaupdates
 
 STATUS_CHOICES = (
     ('U', 'Unknown Status'),
@@ -46,7 +46,7 @@ class MangaSeries(MediaItem):
 
     @staticmethod
     def external_url_for(external_id):
-        return BakaSerializer.alphanumeric_code_url(external_id)
+        return mangaupdates.series_url(external_id)
 
     def incomplete(self):
         return self.volumes is None or not self.urls.count() or self.status == DEFAULT_STATUS_CHOICE
