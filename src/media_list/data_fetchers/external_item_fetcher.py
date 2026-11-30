@@ -16,13 +16,15 @@ class ExternalItemFetcher:
 
     def __init__(self, item, image_retriever_class=None):
         if not item.external_id:
-            raise Exception("Missing external item ID")
+            raise ExternalItemFetchError(f'"{item.title}" has no external ID yet, so its info cannot be fetched')
         self.item = item
         self.image_retriever_class = image_retriever_class or ImageRetriever
 
     @classmethod
     def for_item(cls, item):
-        subclass_for_item = next(iter([subclass for subclass in cls.__subclasses__() if subclass.accepts(item)]))
+        subclass_for_item = next((subclass for subclass in cls.__subclasses__() if subclass.accepts(item)), None)
+        if subclass_for_item is None:
+            raise TypeError(f"No {cls.__name__} subclass accepts {type(item).__name__} items")
         return subclass_for_item(item)
 
     @classmethod

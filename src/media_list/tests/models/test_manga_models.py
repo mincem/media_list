@@ -1,3 +1,6 @@
+from unittest import mock
+
+from django.core.exceptions import ImproperlyConfigured
 from django.test import TestCase
 
 from ...models import MangaSeries
@@ -29,6 +32,14 @@ class MangaSeriesTests(TestCase):
         self.manga_series.refresh_from_db()
         self.assertEqual(ALPHANUMERIC_ID, self.manga_series.external_id)
         self.assertEqual(ALPHANUMERIC_ID, self.manga_series.baka_id)
+
+    def test_get_category(self):
+        self.assertEqual("manga", self.manga_series.get_category.path)
+
+    def test_get_category_without_category_raises(self):
+        with mock.patch.object(MangaSeries, "category", None):
+            with self.assertRaisesMessage(ImproperlyConfigured, "MangaSeries has no category"):
+                _category = self.manga_series.get_category
 
     def test_display_volumes(self):
         data = (dict.values() for dict in (

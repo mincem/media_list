@@ -19,7 +19,9 @@ class ExternalItemRepository:
     def update(self, instance, **data):
         return self.save(instance, **data)
 
+    @transaction.atomic
     def save(self, instance, image=None, **data):
+        """Writes the info, its relations and its cover in one transaction, so a failure leaves none of it half done."""
         for field_name in self.scalar_fields:
             setattr(instance, field_name, empty_value_for(instance, field_name, data.get(field_name)))
         instance.save()

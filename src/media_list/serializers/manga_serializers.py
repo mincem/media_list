@@ -1,3 +1,4 @@
+from django.db import transaction
 from rest_framework import serializers
 
 from ..models import MangaSeries, MangaURL
@@ -27,6 +28,7 @@ class MangaSerializer(serializers.ModelSerializer):
             "notes", "urls", "urls_to_delete"
         ]
 
+    @transaction.atomic
     def create(self, validated_data):
         validated_data.pop("urls_to_delete", [])
         urls_data = validated_data.pop("urls", [])
@@ -35,6 +37,7 @@ class MangaSerializer(serializers.ModelSerializer):
             manga.urls.get_or_create(**url_data)
         return manga
 
+    @transaction.atomic
     def update(self, instance, validated_data):
         urls_data = validated_data.pop("urls", [])
         urls_to_delete = validated_data.pop("urls_to_delete", [])

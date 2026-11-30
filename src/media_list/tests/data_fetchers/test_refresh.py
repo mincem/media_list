@@ -248,6 +248,12 @@ class FetchExternalItemViewTests(TestCase):
         self.assertEqual("text/plain", response["Content-Type"])
         self.assertEqual("Mangaupdates API failed", response.text)
 
+    def test_manga_without_id_gets_a_message(self):
+        manga = MangaSeries.objects.create(title="No ID yet", interest=50)
+        response = self.client.post(reverse("categories:manga:get_external_item", kwargs={"pk": manga.pk}))
+        self.assertEqual(502, response.status_code)
+        self.assertEqual('"No ID yet" has no external ID yet, so its info cannot be fetched', response.text)
+
     def test_post_fetches_and_renders_detail(self):
         with mock.patch("media_list.views.base_views.ExternalItemFetcher.for_item") as for_item:
             response = self.client.post(self.url)

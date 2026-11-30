@@ -1,3 +1,4 @@
+from django.core.exceptions import ImproperlyConfigured
 from django.db import models
 
 from ..utils import ColorPicker
@@ -102,7 +103,7 @@ class MediaItem(TimestampedModel):
     @property
     def get_category(self):
         if not type(self).category:
-            return f"Undefined category for model {type(self)}"
+            raise ImproperlyConfigured(f"{type(self).__name__} has no category")
         return type(self).category
 
     def swap_titles(self):
