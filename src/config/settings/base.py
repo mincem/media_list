@@ -126,6 +126,7 @@ THUMBNAIL_ALIASES = {
     },
 }
 
-# TMDB API (v3) key for movie data: https://developer.themoviedb.org/docs
-# Placeholder until a real key is set up.
-TMDB_API_KEY = 'mock-tmdb-api-key'
+# TMDB API Read Access Token for movie data (sent as a Bearer token, not the v3 "API Key"):
+# https://developer.themoviedb.org/docs/authentication-application
+# Placeholder until a real token is set up.
+TMDB_ACCESS_TOKEN = 'mock-tmdb-access-token'

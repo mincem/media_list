@@ -2,7 +2,7 @@ from urllib.parse import urlparse
 
 import requests
 
-from .external_id_finder import ExternalIDFinder
+from .external_id_finder import ExternalIDFinder, ExternalIDFindError
 from ..models import MangaSeries
 from ..serializers.baka_serializer import BakaSerializer
 
@@ -55,12 +55,12 @@ def normalize_title(title):
     return " ".join((title or "").casefold().split())
 
 
-class BakaSearchException(Exception):
+class BakaSearchException(ExternalIDFindError):
     def __init__(self, series_title):
         super().__init__(f'Cannot find Mangaupdates page for series "{series_title}"')
 
 
-class BakaUrlException(Exception):
+class BakaUrlException(ExternalIDFindError):
     def __init__(self, url):
         super().__init__()
         self.url = url

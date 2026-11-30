@@ -5,6 +5,9 @@ from django.test import TestCase, override_settings
 from ...integrations import TMDBClient, imdb_number, imdb_tag
 
 
+AUTH_HEADERS = {"Authorization": "Bearer key"}
+
+
 def mock_response(json_data):
     response = mock.Mock()
     response.json.return_value = json_data
@@ -25,18 +28,25 @@ class TestIMDbIDs(TestCase):
 
 @mock.patch("media_list.integrations.tmdb_client.requests.get")
 class TestTMDBClient(TestCase):
-    @override_settings(TMDB_API_KEY="settings-key")
-    def test_reads_api_key_from_settings(self, get):
+    @override_settings(TMDB_ACCESS_TOKEN="settings-token")
+    def test_reads_access_token_from_settings(self, get):
         get.return_value = mock_response({"results": []})
         TMDBClient().search_movies("Memento")
-        self.assertEqual("settings-key", get.call_args.kwargs["params"]["api_key"])
+        self.assertEqual("Bearer settings-token", get.call_args.kwargs["headers"]["Authorization"])
+
+    def test_token_is_not_in_the_url(self, get):
+        get.return_value = mock_response({"results": []})
+        TMDBClient("token").search_movies("Memento")
+        self.assertNotIn("token", get.call_args.args[0])
+        self.assertNotIn("token", str(get.call_args.kwargs["params"]))
 
     def test_search_movies(self, get):
         get.return_value = mock_response({"results": [{"id": 77}]})
         self.assertEqual([{"id": 77}], TMDBClient("key").search_movies("Memento"))
         get.assert_called_once_with(
             "https://api.themoviedb.org/3/search/movie",
-            params={"api_key": "key", "query": "Memento"},
+            params={"query": "Memento"},
+            headers=AUTH_HEADERS,
             timeout=30,
         )
 
@@ -45,7 +55,8 @@ class TestTMDBClient(TestCase):
         TMDBClient("key").movie(77)
         get.assert_called_once_with(
             "https://api.themoviedb.org/3/movie/77",
-            params={"api_key": "key", "append_to_response": "credits,keywords"},
+            params={"append_to_response": "credits,keywords"},
+            headers=AUTH_HEADERS,
             timeout=30,
         )
 
@@ -54,7 +65,8 @@ class TestTMDBClient(TestCase):
         self.assertEqual(77, TMDBClient("key").find_movie_by_imdb_id(209144))
         get.assert_called_once_with(
             "https://api.themoviedb.org/3/find/tt0209144",
-            params={"api_key": "key", "external_source": "imdb_id"},
+            params={"external_source": "imdb_id"},
+            headers=AUTH_HEADERS,
             timeout=30,
         )
 

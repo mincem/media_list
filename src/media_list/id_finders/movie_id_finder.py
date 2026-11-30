@@ -1,4 +1,4 @@
-from .external_id_finder import ExternalIDFinder
+from .external_id_finder import ExternalIDFinder, ExternalIDFindError
 from ..models import Movie
 from ..integrations import TMDBClient, imdb_number
 
@@ -37,6 +37,6 @@ def normalize_title(title):
     return " ".join((title or "").casefold().split())
 
 
-class MovieSearchException(Exception):
+class MovieSearchException(ExternalIDFindError):
     def __init__(self, movie_title):
         super().__init__(f'Cannot find IMDb ID for movie "{movie_title}"')
