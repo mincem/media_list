@@ -6,10 +6,6 @@ asgiref==3.13.0
     #   django
 astroid==4.3.4
     # via pylint
-beautifulsoup4==4.15.0
-    # via
-    #   -c requirements.txt
-    #   -r requirements.in
 certifi==2026.11.20
     # via
     #   -c requirements.txt
@@ -56,10 +52,6 @@ idna==3.20
     #   requests
 isort==9.0.2
     # via pylint
-lxml==6.1.3
-    # via
-    #   -c requirements.txt
-    #   -r requirements.in
 mccabe==0.7.0
     # via pylint
 mypy-extensions==1.2.0
@@ -84,24 +76,12 @@ requests==2.34.2
     # via
     #   -c requirements.txt
     #   -r requirements.in
-soupsieve==2.10 ; python_full_version < '3.11.5'
-    # via
-    #   -c requirements.txt
-    #   beautifulsoup4
-soupsieve==4.1.3 ; python_full_version >= '3.11.5'
-    # via
-    #   -c requirements.txt
-    #   beautifulsoup4
 sqlparse==0.6.1
     # via
     #   -c requirements.txt
     #   django
 tomlkit==0.15.2
     # via pylint
-typing-extensions==4.16.0
-    # via
-    #   -c requirements.txt
-    #   beautifulsoup4
 tzdata==2026.6 ; sys_platform == 'win32'
     # via
     #   -c requirements.txt
