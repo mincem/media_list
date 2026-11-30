@@ -1,3 +1,4 @@
+from django.db import transaction
 from django.http import HttpResponse
 from django.urls import reverse_lazy
 from django.utils.decorators import method_decorator
@@ -6,7 +7,7 @@ from django.views.decorators.csrf import ensure_csrf_cookie
 from extra_views import CreateWithInlinesView, UpdateWithInlinesView
 
 from ..data_fetchers import ExternalItemFetcher, ExternalItemFetchError
-from ..id_finders import ExternalIDFinder
+from ..id_finders import ExternalIDFinder, ExternalIDFindError
 
 
 class LandingView(generic.TemplateView):
@@ -57,7 +58,10 @@ class FetchExternalIDView(DetailView):
 
     def post(self, request, *args, **kwargs):
         item = self.get_object()
-        item.external_id = ExternalIDFinder.for_item(item).get_id()
+        try:
+            item.external_id = ExternalIDFinder.for_item(item).find_id()
+        except ExternalIDFindError as error:
+            return HttpResponse(str(error), status=502, content_type="text/plain")
         item.save()
         return super().get(request, *args, **kwargs)
 
@@ -122,7 +126,16 @@ class EditAlternateTitleView(EditFieldsView):
 
 
 class DeleteView(generic.DeleteView):
+    """Deletes the item, and its external info unless another item uses it."""
     template_name = "media_list/categories/base/confirm_delete.html"
+
+    def form_valid(self, form):
+        info = self.object.external_info
+        with transaction.atomic():
+            response = super().form_valid(form)
+            if info is not None:
+                ExternalItemFetcher.class_for(self.object).delete_info_if_unused(self.model, info)
+        return response
 
     def get_success_url(self):
         return reverse_lazy(f"categories:{self.model.category.path}:list")

@@ -1,8 +1,11 @@
+from unittest import mock
+
+from django.core.exceptions import ImproperlyConfigured
 from django.test import TestCase
 
-from ...models import MangaSeries
+from ...models import BakaSeries, MangaSeries
 
-NUMERIC_ID = 12345
+ALL_DIGIT_CODE = "12345"
 ALPHANUMERIC_ID = "a1b2c3d4"
 
 
@@ -13,13 +16,14 @@ class MangaSeriesTests(TestCase):
         )
         self.manga_series.save()
 
-    def test_external_id_with_numeric_id(self):
+    def test_external_id_with_all_digit_code(self):
         self.assertEqual(None, self.manga_series.external_id)
-        self.manga_series.external_id = NUMERIC_ID
+        self.manga_series.external_id = ALL_DIGIT_CODE
         self.manga_series.save()
         self.manga_series.refresh_from_db()
-        self.assertEqual(str(NUMERIC_ID), self.manga_series.external_id)
-        self.assertEqual(str(NUMERIC_ID), self.manga_series.baka_id)
+        self.assertEqual(ALL_DIGIT_CODE, self.manga_series.external_id)
+        self.assertEqual(ALL_DIGIT_CODE, self.manga_series.baka_id)
+        self.assertEqual("https://www.mangaupdates.com/series/12345", self.manga_series.external_url())
 
     def test_external_id_with_alphanumeric_id(self):
         self.assertEqual(None, self.manga_series.external_id)
@@ -28,6 +32,43 @@ class MangaSeriesTests(TestCase):
         self.manga_series.refresh_from_db()
         self.assertEqual(ALPHANUMERIC_ID, self.manga_series.external_id)
         self.assertEqual(ALPHANUMERIC_ID, self.manga_series.baka_id)
+
+    def test_external_id_setter_stores_numbers_as_text(self):
+        self.manga_series.external_id = 12345
+        self.assertEqual("12345", self.manga_series.baka_id)
+        self.manga_series.external_id = None
+        self.assertIsNone(self.manga_series.baka_id)
+
+    def test_external_url_without_id(self):
+        for baka_id in (None, ""):
+            with self.subTest(baka_id=baka_id):
+                self.manga_series.baka_id = baka_id
+                self.assertIsNone(self.manga_series.external_url())
+
+    def test_external_info(self):
+        info = BakaSeries.objects.create(baka_id=ALPHANUMERIC_ID, title="Some manga")
+        self.manga_series.external_info = info
+        self.assertEqual(info, self.manga_series.baka_info)
+        self.assertEqual(info, self.manga_series.external_info)
+        self.assertEqual(ALPHANUMERIC_ID, info.external_id)
+
+    def test_image_url_without_cover_is_the_default(self):
+        self.assertTrue(self.manga_series.image_url.endswith("media_list/images/default_cover_2.jpg"))
+        self.manga_series.baka_info = BakaSeries.objects.create(baka_id=ALPHANUMERIC_ID, title="Some manga")
+        self.assertTrue(self.manga_series.image_url.endswith("media_list/images/default_cover_2.jpg"))
+
+    def test_image_url_with_cover(self):
+        info = BakaSeries(baka_id=ALPHANUMERIC_ID, title="Some manga", image="manga_images/cover.png")
+        self.manga_series.baka_info = info
+        self.assertTrue(self.manga_series.image_url.endswith("/manga_images/cover.png"))
+
+    def test_get_category(self):
+        self.assertEqual("manga", self.manga_series.get_category.path)
+
+    def test_get_category_without_category_raises(self):
+        with mock.patch.object(MangaSeries, "category", None):
+            with self.assertRaisesMessage(ImproperlyConfigured, "MangaSeries has no category"):
+                _category = self.manga_series.get_category
 
     def test_display_volumes(self):
         data = (dict.values() for dict in (

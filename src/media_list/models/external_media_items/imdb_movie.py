@@ -4,6 +4,8 @@ from .external_media_item import ExternalMediaItem
 
 
 class IMDBMovie(ExternalMediaItem):
+    external_id_field = "imdb_id"
+
     imdb_id = models.PositiveIntegerField()
     tmdb_id = models.PositiveIntegerField(blank=True, null=True)
     original_title = models.CharField(max_length=255)
@@ -15,7 +17,3 @@ class IMDBMovie(ExternalMediaItem):
     directors = models.ManyToManyField("VideoPerson", related_name="movies_as_director")
     rating = models.DecimalField(max_digits=3, decimal_places=1)
     image = models.ImageField(upload_to="movie_images/", blank=True, null=True)
-
-    @property
-    def external_id(self):
-        return self.imdb_id

@@ -9,7 +9,5 @@ django-widget-tweaks
 djangorestframework
 easy-thumbnails
 
-beautifulsoup4
-lxml
 Pillow
 requests

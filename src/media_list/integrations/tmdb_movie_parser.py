@@ -1,19 +1,19 @@
 from datetime import timedelta
 
-from ..integrations import imdb_number
+from .tmdb_client import imdb_number
 
 TMDB_IMAGE_URL = "https://image.tmdb.org/t/p/original"
 MAX_CAST_MEMBERS = 10
 MAX_KEYWORDS = 10
 
 
-class TMDBMovieSerializer:
+class TMDBMovieParser:
     """Maps a TMDB movie (details with appended credits and keywords) to the fields IMDBMovieRepository stores."""
 
     def __init__(self, api_movie):
         self.api_movie = api_movie
 
-    def serialize(self):
+    def parse(self):
         overview = self.api_movie.get("overview") or ""
         return {
             "imdb_id": imdb_number(self.api_movie.get("imdb_id")),

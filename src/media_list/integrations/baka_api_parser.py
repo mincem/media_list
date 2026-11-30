@@ -1,8 +1,8 @@
-from ..serializers.baka_serializer import BakaSerializer
+from . import mangaupdates
 
 
 class BakaApiParser:
-    """Maps a Mangaupdates API series response to the same data shape BakaPageScraper produces."""
+    """Maps a Mangaupdates API series response to the data the manga repository stores."""
 
     def __init__(self, series_json, baka_id=None):
         self.baka_id = baka_id
@@ -54,7 +54,7 @@ class BakaApiParser:
 
 
 def author_code(author_id):
-    return None if author_id is None else BakaSerializer.code_from_api_id(author_id)
+    return None if author_id is None else mangaupdates.code_from_api_id(author_id)
 
 
 def publisher_label(publisher):

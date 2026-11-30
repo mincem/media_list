@@ -5,19 +5,24 @@ from ...id_finders import BakaIDFinder, BakaSearchException, BakaUrlException, L
 
 SERIES_TITLE = "Some Title"
 
-NUMERIC_ID = 12345
 ALPHANUMERIC_ID = "a1b2c3d4"
+ALL_DIGIT_CODE = "12345"
 
-NUMERIC_ID_URL = f"https://www.mangaupdates.com/series.html?id={NUMERIC_ID}"
+ALL_DIGIT_CODE_URL = f"https://www.mangaupdates.com/series/{ALL_DIGIT_CODE}/slug"
 ALPHANUMERIC_ID_URL = f"https://www.mangaupdates.com/series/{ALPHANUMERIC_ID}"
 ALPHANUMERIC_ID_URL_WITH_SLUG = f"https://www.mangaupdates.com/series/{ALPHANUMERIC_ID}/blah-blah-blah"
 
 
 class TestBakaIDFinder(TestCase):
-    def test_get_id_from_numeric_url(self):
-        link_fetcher = MockLinkFetcher(NUMERIC_ID_URL)
+    def test_get_all_digit_code_as_string(self):
+        link_fetcher = MockLinkFetcher(ALL_DIGIT_CODE_URL)
         finder = BakaIDFinder(SERIES_TITLE, link_fetcher)
-        self.assertEqual(NUMERIC_ID, finder.get_id())
+        self.assertEqual(ALL_DIGIT_CODE, finder.get_id())
+
+    def test_get_id_from_old_numeric_url_is_rejected(self):
+        old_url = "https://www.mangaupdates.com/series.html?id=12345"
+        with self.assertRaises(BakaUrlException):
+            BakaIDFinder(SERIES_TITLE, MockLinkFetcher(old_url)).get_id()
 
     def test_get_id_from_alphanumeric_url(self):
         link_fetcher = MockLinkFetcher(ALPHANUMERIC_ID_URL)

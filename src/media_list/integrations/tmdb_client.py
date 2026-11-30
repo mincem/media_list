@@ -1,5 +1,6 @@
-import requests
 from django.conf import settings
+
+from ..utils import http
 
 
 class TMDBClient:
@@ -7,13 +8,14 @@ class TMDBClient:
 
     BASE_URL = "https://api.themoviedb.org/3"
 
-    def __init__(self, api_key=None):
-        self.api_key = api_key or settings.TMDB_API_KEY
+    def __init__(self, access_token=None):
+        self.access_token = access_token or settings.TMDB_ACCESS_TOKEN
 
     def get(self, path, **params):
-        response = requests.get(f"{self.BASE_URL}{path}", params={"api_key": self.api_key, **params}, timeout=30)
-        response.raise_for_status()
-        return response.json()
+        """The token goes in a header, not the URL, so it stays out of error messages and logs."""
+        return http.get(
+            f"{self.BASE_URL}{path}", params=params, headers={"Authorization": f"Bearer {self.access_token}"},
+        ).json()
 
     def search_movies(self, title):
         return self.get("/search/movie", query=title)["results"]

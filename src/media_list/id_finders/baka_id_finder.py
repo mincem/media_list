@@ -1,10 +1,9 @@
-import re
-from urllib.parse import urlparse, parse_qs
+from urllib.parse import urlparse
 
-import requests
-
-from .external_id_finder import ExternalIDFinder
+from .external_id_finder import ExternalIDFinder, ExternalIDFindError
 from ..models import MangaSeries
+from ..utils import http
+from ..integrations import mangaupdates
 
 
 class BakaIDFinder(ExternalIDFinder):
@@ -18,27 +17,15 @@ class BakaIDFinder(ExternalIDFinder):
 
     def get_id(self):
         link = self.link_fetcher.fetch(self.title)
-        url = urlparse(link)
-        alphanumeric_match = re.match(re.compile(r"/series/(\w+)/?.*"), url.path)
-        if not url.hostname == 'www.mangaupdates.com':
+        code = mangaupdates.code_from_url(link)
+        if urlparse(link).hostname != "www.mangaupdates.com" or code is None:
             raise BakaUrlException(link)
-        if alphanumeric_match:
-            return alphanumeric_match.group(1)
-        if url.path == '/series.html':
-            try:
-                return int(parse_qs(url.query)["id"][0])
-            except KeyError as error:
-                raise BakaUrlException(link) from error
-        raise BakaUrlException(link)
+        return code
 
 
 class BakaSearchRetriever:
-    SEARCH_URL = "https://api.mangaupdates.com/v1/series/search"
-
     def search(self, series_title):
-        response = requests.post(self.SEARCH_URL, json={"search": series_title}, timeout=30)
-        response.raise_for_status()
-        return response.json()["results"]
+        return http.post(mangaupdates.SEARCH_URL, json={"search": series_title}).json()["results"]
 
 
 class LinkFetcher:
@@ -63,12 +50,12 @@ def normalize_title(title):
     return " ".join((title or "").casefold().split())
 
 
-class BakaSearchException(Exception):
+class BakaSearchException(ExternalIDFindError):
     def __init__(self, series_title):
         super().__init__(f'Cannot find Mangaupdates page for series "{series_title}"')
 
 
-class BakaUrlException(Exception):
+class BakaUrlException(ExternalIDFindError):
     def __init__(self, url):
         super().__init__()
         self.url = url

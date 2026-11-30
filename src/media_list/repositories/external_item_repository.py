@@ -19,7 +19,9 @@ class ExternalItemRepository:
     def update(self, instance, **data):
         return self.save(instance, **data)
 
+    @transaction.atomic
     def save(self, instance, image=None, **data):
+        """Writes the info, its relations and its cover in one transaction, so a failure leaves none of it half done."""
         for field_name in self.scalar_fields:
             setattr(instance, field_name, empty_value_for(instance, field_name, data.get(field_name)))
         instance.save()
@@ -38,6 +40,16 @@ class ExternalItemRepository:
         instance.delete()
         if old_image is not None:
             delete_image_on_commit(old_image)
+
+
+def models_from_names(model, names):
+    """The rows of a NamedModel (genres, keywords...) with the given names, creating the missing ones."""
+    return [model.objects.get_or_create(name=name)[0] for name in names]
+
+
+def people_from_credits(model, person_credits):
+    """The people (a Person model) behind credits like {"id": ..., "name": ...}, see PersonManager.from_credit."""
+    return [model.objects.from_credit(credit["id"], credit["name"]) for credit in person_credits]
 
 
 def empty_value_for(instance, field_name, value):

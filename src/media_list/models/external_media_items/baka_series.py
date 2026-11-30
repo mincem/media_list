@@ -1,10 +1,11 @@
 from django.db import models
 
 from .external_media_item import ExternalMediaItem
-from ...serializers.baka_serializer import BakaSerializer
 
 
 class BakaSeries(ExternalMediaItem):
+    external_id_field = "baka_id"
+
     baka_id = models.CharField(max_length=63)
     genres = models.ManyToManyField("MangaGenre", related_name="series")
     keywords = models.ManyToManyField("MangaKeyword", related_name="series", through="MangaSeriesKeyword")
@@ -17,13 +18,6 @@ class BakaSeries(ExternalMediaItem):
 
     def __str__(self):
         return f"({self.baka_id}) {self.title}"
-
-    @property
-    def external_id(self):
-        return self.baka_id
-
-    def url(self):
-        return BakaSerializer().url(self)
 
     def simple_genre_list(self):
         return ", ".join(str(genre) for genre in self.genres.all())

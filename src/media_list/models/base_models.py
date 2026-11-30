@@ -1,6 +1,10 @@
+from django.core.exceptions import ImproperlyConfigured
 from django.db import models
+from django.templatetags.static import static
 
 from ..utils import ColorPicker
+
+DEFAULT_COVER = "media_list/images/default_cover_2.jpg"
 
 
 class TimestampedModel(models.Model):
@@ -74,13 +78,16 @@ class Person(TimestampedModel):
 
 
 class MediaItem(TimestampedModel):
+    """An item in a list. Subclasses name their external ID field and the foreign key to their external info in
+    `external_id_field` and `external_info_field`, and implement `external_url_for`."""
+
     class Meta:
         abstract = True
         ordering = ('title',)
 
     category = None
     source_class = None
-    # Name of the foreign key to the item's external info (see external_info)
+    external_id_field = None
     external_info_field = None
 
     title = models.CharField(max_length=255)
@@ -92,7 +99,37 @@ class MediaItem(TimestampedModel):
         return self.title
 
     @property
+    def external_id(self):
+        return getattr(self, self.external_id_field)
+
+    @external_id.setter
+    def external_id(self, value):
+        """Converts the value to the field's type, e.g. a number to a string for a text ID."""
+        setattr(self, self.external_id_field, self._meta.get_field(self.external_id_field).to_python(value))
+
+    @property
     def external_info(self):
+        return getattr(self, self.external_info_field)
+
+    @external_info.setter
+    def external_info(self, value):
+        setattr(self, self.external_info_field, value)
+
+    @property
+    def image_url(self):
+        """The cover from the external info, or the default one."""
+        if self.external_info and self.external_info.image:
+            return self.external_info.image.url
+        return static(DEFAULT_COVER)
+
+    def external_url(self):
+        """The item's page on its external source, or None while it has no external ID."""
+        if not self.external_id:
+            return None
+        return self.external_url_for(self.external_id)
+
+    @staticmethod
+    def external_url_for(external_id):
         raise NotImplementedError
 
     @property
@@ -102,7 +139,7 @@ class MediaItem(TimestampedModel):
     @property
     def get_category(self):
         if not type(self).category:
-            return f"Undefined category for model {type(self)}"
+            raise ImproperlyConfigured(f"{type(self).__name__} has no category")
         return type(self).category
 
     def swap_titles(self):

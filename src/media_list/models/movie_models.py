@@ -1,10 +1,10 @@
 from django.db import models
-from django.templatetags.static import static
 from ordered_model.models import OrderedModel
 
 from .base_models import MediaItem
 from .video_models import VideoSource
 from ..categories import movie_category
+from ..integrations import imdb_tag
 
 STATUS_CHOICES = (
     ('U', 'Unknown Status'),
@@ -18,6 +18,7 @@ DEFAULT_STATUS_CHOICE = STATUS_CHOICES[0][0]
 class Movie(MediaItem):
     category = movie_category
     source_class = VideoSource
+    external_id_field = "imdb_id"
     external_info_field = "imdb_info"
 
     is_watched = models.BooleanField(default=False)
@@ -26,32 +27,9 @@ class Movie(MediaItem):
     imdb_id = models.PositiveIntegerField(blank=True, null=True)
     imdb_info = models.ForeignKey("IMDBMovie", blank=True, null=True, on_delete=models.SET_NULL)
 
-    @property
-    def external_id(self):
-        return self.imdb_id
-
-    @external_id.setter
-    def external_id(self, value):
-        self.imdb_id = value
-
-    @property
-    def external_info(self):
-        return self.imdb_info
-
-    @external_info.setter
-    def external_info(self, value):
-        self.imdb_info = value
-
-    @property
-    def image_url(self):
-        if self.external_info and self.external_info.image:
-            return self.external_info.image.url
-        return static('media_list/images/default_cover_2.jpg')
-
-    def external_url(self):
-        if not self.imdb_id:
-            raise Exception("IMDb URL has not been retrieved yet.")
-        return f"https://www.imdb.com/title/tt{str(self.imdb_id).zfill(7)}/"
+    @staticmethod
+    def external_url_for(external_id):
+        return f"https://www.imdb.com/title/{imdb_tag(external_id)}/"
 
 
 class MoviePlot(OrderedModel):
