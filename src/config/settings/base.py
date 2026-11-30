@@ -130,3 +130,6 @@ THUMBNAIL_ALIASES = {
 # https://developer.themoviedb.org/docs/authentication-application
 # Placeholder until a real token is set up.
 TMDB_ACCESS_TOKEN = 'mock-tmdb-access-token'
+
+# Sent with every request to an external source (Mangaupdates, TMDB, cover downloads)
+HTTP_USER_AGENT = 'media-list/1.0'

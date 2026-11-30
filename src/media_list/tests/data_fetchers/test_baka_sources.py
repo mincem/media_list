@@ -146,10 +146,10 @@ class BakaApiSourceTests(SimpleTestCase):
         self.assertEqual("1234", data["baka_id"])
 
     def test_retriever_requests_the_base_36_url(self):
-        with mock.patch("media_list.data_fetchers.baka_sources.requests.get") as get:
-            get.return_value.json.return_value = {"title": "Some title"}
+        with mock.patch("media_list.utils.http.requests.request") as request:
+            request.return_value.json.return_value = {"title": "Some title"}
             BakaApiRetriever.get("1234")
-        get.assert_called_once_with("https://api.mangaupdates.com/v1/series/49360", timeout=30)
+        self.assertEqual(("GET", "https://api.mangaupdates.com/v1/series/49360"), request.call_args.args)
 
     def test_request_error_is_wrapped(self):
         retriever = MockBakaApiRetriever(error=requests.ConnectionError("API down"))

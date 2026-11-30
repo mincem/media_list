@@ -40,7 +40,8 @@ class ExternalItemFetcher:
         raise NotImplementedError
 
     def fetch_data(self):
-        """Makes every request to the source (data and cover) and returns the data to store."""
+        """Requests the item's data from the source and returns it parsed, ready to store, with the cover's URL (or
+        None) as `image_url`. The cover itself is downloaded by fetch()."""
         raise NotImplementedError
 
     def fetch(self):
@@ -67,9 +68,14 @@ class ExternalItemFetcher:
         return info
 
     def fetch_data_or_raise(self):
-        """fetch_data, raising its request and parsing errors as an ExternalItemFetchError."""
+        """The data to store, with the cover downloaded into `image`. Request and parsing errors (the cover's too) are
+        raised as an ExternalItemFetchError."""
         try:
-            return self.fetch_data()
+            data = dict(self.fetch_data())
+            image_url = data.pop("image_url", None)
+            if image_url is not None:
+                data["image"] = self.image_retriever_class(image_url).fetch()
+            return data
         except REQUEST_ERRORS as error:
             logger.warning("Fetching the info for %r failed", self.item.title, exc_info=True)
             raise ExternalItemFetchError(

@@ -39,11 +39,3 @@ class BakaSerializer:
     def code_from_url(url):
         match = CODE_PATH_PATTERN.match(urlparse(url).path)
         return match.group(1) if match else None
-
-    def url(self, manga):
-        return self.url_for_id(manga.baka_id)
-
-    def url_for_id(self, baka_id):
-        if not baka_id:
-            raise Exception("Missing external item ID")
-        return self.alphanumeric_code_url(baka_id)

@@ -3,34 +3,11 @@ from django.test import TestCase
 from ...serializers.baka_serializer import BakaSerializer
 
 
-class MockManga:
-    def __init__(self, baka_id=None):
-        self.baka_id = baka_id
-
-
 class TestBakaSerializer(TestCase):
     def test_alphanumeric_code_url(self):
         expected = "https://www.mangaupdates.com/series/a1b2c3d4"
         url = BakaSerializer.alphanumeric_code_url("a1b2c3d4")
         self.assertEqual(expected, url)
-
-    def test_url_with_all_digit_code(self):
-        expected = "https://www.mangaupdates.com/series/12345"
-        for baka_id in ("12345", 12345):
-            with self.subTest(baka_id=baka_id):
-                self.assertEqual(expected, BakaSerializer().url(MockManga(baka_id=baka_id)))
-
-    def test_url_with_alphanumeric_code(self):
-        expected = "https://www.mangaupdates.com/series/a1b2c3d4"
-        url = BakaSerializer().url(MockManga(baka_id="a1b2c3d4"))
-        self.assertEqual(expected, url)
-
-    def test_url_with_no_id(self):
-        for baka_id in (None, ""):
-            with self.subTest(baka_id=baka_id):
-                with self.assertRaises(Exception) as content_manager:
-                    BakaSerializer().url(MockManga(baka_id=baka_id))
-                self.assertEqual("Missing external item ID", str(content_manager.exception))
 
     def test_code_from_url(self):
         data = {

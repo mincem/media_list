@@ -42,6 +42,16 @@ class ExternalItemRepository:
             delete_image_on_commit(old_image)
 
 
+def models_from_names(model, names):
+    """The rows of a NamedModel (genres, keywords...) with the given names, creating the missing ones."""
+    return [model.objects.get_or_create(name=name)[0] for name in names]
+
+
+def people_from_credits(model, person_credits):
+    """The people (a Person model) behind credits like {"id": ..., "name": ...}, see PersonManager.from_credit."""
+    return [model.objects.from_credit(credit["id"], credit["name"]) for credit in person_credits]
+
+
 def empty_value_for(instance, field_name, value):
     """Blank text fields can't be null, so an empty value is stored as an empty string."""
     field = instance._meta.get_field(field_name)

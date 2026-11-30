@@ -1,4 +1,4 @@
-from .external_item_repository import ExternalItemRepository
+from .external_item_repository import ExternalItemRepository, models_from_names, people_from_credits
 from ..models import MangaPerson, MangaGenre, BakaSeries, MangaKeyword
 
 
@@ -9,18 +9,10 @@ class BakaSeriesRepository(ExternalItemRepository):
     )
 
     def save_relations(self, instance, data):
-        instance.genres.set(genres_from_names(data.get("genre_names") or []))
-        instance.authors.set(people_from_credits(data.get("authors") or []))
-        instance.artists.set(people_from_credits(data.get("artists") or []))
+        instance.genres.set(models_from_names(MangaGenre, data.get("genre_names") or []))
+        instance.authors.set(people_from_credits(MangaPerson, data.get("authors") or []))
+        instance.artists.set(people_from_credits(MangaPerson, data.get("artists") or []))
         replace_keywords(data.get("keywords") or [], instance)
-
-
-def people_from_credits(person_credits):
-    return [MangaPerson.objects.from_credit(credit["id"], credit["name"]) for credit in person_credits]
-
-
-def genres_from_names(names):
-    return [MangaGenre.objects.get_or_create(name=genre_name)[0] for genre_name in names]
 
 
 def replace_keywords(keywords_data, baka_series):

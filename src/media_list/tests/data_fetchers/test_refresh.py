@@ -269,3 +269,17 @@ class FetchExternalItemViewTests(TestCase):
     def test_button_says_get_info_when_manga_has_no_info(self):
         response = self.client.get(reverse("categories:manga:detail", kwargs={"pk": self.manga.pk}))
         self.assertContains(response, "Get Info from Mangaupdates")
+
+    def test_detail_links_to_the_mangaupdates_page(self):
+        response = self.client.get(reverse("categories:manga:detail", kwargs={"pk": self.manga.pk}))
+        self.assertContains(response, f'href="https://www.mangaupdates.com/series/{SHINGEKI_CODE}"')
+
+    def test_detail_without_id_has_no_external_link(self):
+        manga = MangaSeries.objects.create(title="No ID yet", interest=50)
+        response = self.client.get(reverse("categories:manga:detail", kwargs={"pk": manga.pk}))
+        self.assertNotContains(response, "Mangaupdates page")
+
+    def test_movie_detail_links_to_the_imdb_page(self):
+        movie = Movie.objects.create(title="Memento", interest=50, imdb_id=209144)
+        response = self.client.get(reverse("categories:movie:detail", kwargs={"pk": movie.pk}))
+        self.assertContains(response, 'href="https://www.imdb.com/title/tt0209144/"')

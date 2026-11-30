@@ -23,9 +23,6 @@ class ExternalMovieFetcher(ExternalItemFetcher):
         api_movie = self.tmdb_client.movie(tmdb_id)
         movie_dict = TMDBMovieSerializer(api_movie).serialize()
         movie_dict["imdb_id"] = movie_dict["imdb_id"] or self.item.imdb_id
-        image_url = movie_dict.pop("image_url")
-        if image_url is not None:
-            movie_dict["image"] = self.image_retriever_class(image_url).fetch()
         return movie_dict
 
 

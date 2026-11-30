@@ -1,9 +1,8 @@
 from urllib.parse import urlparse
 
-import requests
-
 from .external_id_finder import ExternalIDFinder, ExternalIDFindError
 from ..models import MangaSeries
+from ..utils import http
 from ..serializers.baka_serializer import BakaSerializer
 
 
@@ -28,9 +27,7 @@ class BakaSearchRetriever:
     SEARCH_URL = "https://api.mangaupdates.com/v1/series/search"
 
     def search(self, series_title):
-        response = requests.post(self.SEARCH_URL, json={"search": series_title}, timeout=30)
-        response.raise_for_status()
-        return response.json()["results"]
+        return http.post(self.SEARCH_URL, json={"search": series_title}).json()["results"]
 
 
 class LinkFetcher:

@@ -10,13 +10,19 @@ COVER_URL = "https://cdn.mangaupdates.com/image/i424594.png"
 
 
 def fetch(response):
-    with mock.patch("media_list.utils.image_retriever.requests.get", return_value=response) as get:
+    with mock.patch("media_list.utils.http.requests.request", return_value=response):
         result = ImageRetriever(response.url).fetch()
-    get.assert_called_once_with(response.url, timeout=30, stream=True)
     return result
 
 
 class ImageRetrieverTests(SimpleTestCase):
+    def test_streams_the_download(self):
+        response = fake_response(COVER_URL, content=b"png bytes", content_type="image/png")
+        with mock.patch("media_list.utils.http.requests.request", return_value=response) as request:
+            ImageRetriever(COVER_URL).fetch()
+        self.assertEqual(("GET", COVER_URL), request.call_args.args)
+        self.assertTrue(request.call_args.kwargs["stream"])
+
     def test_returns_name_and_content(self):
         result = fetch(fake_response(COVER_URL, content=b"png bytes", content_type="image/png"))
         self.assertEqual("i424594.png", result["name"])

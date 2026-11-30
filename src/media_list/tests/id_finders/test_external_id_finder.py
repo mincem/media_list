@@ -32,13 +32,13 @@ class FindIdErrorTests(TestCase):
 
     def test_tmdb_http_error_shows_host_and_status(self):
         url = "https://api.themoviedb.org/3/search/movie?query=Memento"
-        with mock.patch("media_list.integrations.tmdb_client.requests.get", return_value=fake_response(url, 401)):
+        with mock.patch("media_list.utils.http.requests.request", return_value=fake_response(url, 401)):
             message = self.find_id(MovieIDFinder("Memento", tmdb_client=TMDBClient(access_token="SECRET")))
         self.assertEqual('Could not find the external ID for "Memento": api.themoviedb.org answered 401', message)
 
     def test_mangaupdates_connection_error(self):
         error = requests.ConnectionError("down", request=requests.Request("POST", SEARCH_URL).prepare())
-        with mock.patch("media_list.id_finders.baka_id_finder.requests.post", side_effect=error):
+        with mock.patch("media_list.utils.http.requests.request", side_effect=error):
             message = self.find_id(BakaIDFinder("Some manga"))
         self.assertEqual('Could not find the external ID for "Some manga": ConnectionError from api.mangaupdates.com',
                          message)

@@ -1,9 +1,9 @@
 import posixpath
 from urllib.parse import unquote, urlparse
 
-import requests
 from django.core.files.base import ContentFile
 
+from . import http
 from .request_errors import UnexpectedResponse
 
 MAX_IMAGE_BYTES = 10 * 1024 * 1024
@@ -18,8 +18,7 @@ class ImageRetriever:
         self.image_url = image_url
 
     def fetch(self):
-        with requests.get(self.image_url, timeout=30, stream=True) as response:
-            response.raise_for_status()
+        with http.get(self.image_url, stream=True) as response:
             check_is_image(response)
             content = read_capped(response)
         return {

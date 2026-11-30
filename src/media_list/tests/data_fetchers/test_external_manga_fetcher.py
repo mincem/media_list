@@ -5,7 +5,7 @@ from django.core.files.base import File
 from django.test import TestCase
 
 from .test_baka_sources import (
-    SHINGEKI_CODE, MockBakaApiRetriever, api_shingeki_english_publisher, api_shingeki_genres,
+    SHINGEKI_CODE, MockBakaApiRetriever, api_shingeki_english_publisher, api_shingeki_genres, load_sample_json,
 )
 from ...data_fetchers import ExternalMangaFetcher
 from ...data_fetchers.baka_sources import BakaApiSource, BakaSourceError
@@ -88,6 +88,31 @@ class ExternalMangaFetcherTests(TestCase):
     def test_store_correct_publishers(self):
         self.assertEqual("Kodansha", self.baka_series.original_publisher)
         self.assertEqual(api_shingeki_english_publisher, self.baka_series.english_publisher)
+
+
+class CoverTests(TestCase):
+    def test_fetch_data_returns_the_cover_url_without_downloading_it(self):
+        fetcher = ExternalMangaFetcher(MockManga(), source=BakaApiSource(MockBakaApiRetriever()))
+        with mock.patch.object(fetcher, "image_retriever_class") as image_retriever_class:
+            data = fetcher.fetch_data()
+        image_retriever_class.assert_not_called()
+        self.assertEqual("https://cdn.mangaupdates.com/image/i424594.png", data["image_url"])
+        self.assertNotIn("image", data)
+
+    def test_fetch_downloads_the_cover(self):
+        fetcher = ExternalMangaFetcher(MockManga(), source=BakaApiSource(MockBakaApiRetriever()))
+        with mock.patch.object(fetcher, "image_retriever_class", wraps=MockImageRetriever) as image_retriever_class:
+            fetcher.fetch()
+        image_retriever_class.assert_called_once_with("https://cdn.mangaupdates.com/image/i424594.png")
+
+    def test_fetch_without_cover_downloads_nothing(self):
+        series_json = load_sample_json()
+        series_json["image"] = None
+        fetcher = ExternalMangaFetcher(MockManga(), source=BakaApiSource(MockBakaApiRetriever(response=series_json)))
+        with mock.patch.object(fetcher, "image_retriever_class") as image_retriever_class:
+            baka_series = fetcher.fetch()
+        image_retriever_class.assert_not_called()
+        self.assertFalse(baka_series.image)
 
 
 class AllDigitCodeTests(TestCase):

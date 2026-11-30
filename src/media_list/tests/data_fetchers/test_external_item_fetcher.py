@@ -52,7 +52,7 @@ class FetchErrorTests(TestCase):
 
     def test_tmdb_http_error_shows_host_and_status(self):
         url = "https://api.themoviedb.org/3/find/tt0209144?external_source=imdb_id"
-        with mock.patch("media_list.integrations.tmdb_client.requests.get", return_value=fake_response(url, 401)):
+        with mock.patch("media_list.utils.http.requests.request", return_value=fake_response(url, 401)):
             message = self.fetch_movie(TMDBClient(access_token="SECRET"))
         self.assertEqual('Could not fetch the info for "Memento": api.themoviedb.org answered 401', message)
         self.assertNotIn("tt0209144", message)
@@ -60,7 +60,7 @@ class FetchErrorTests(TestCase):
     def test_tmdb_connection_error(self):
         request = requests.Request("GET", "https://api.themoviedb.org/3/find/tt0209144").prepare()
         error = requests.ConnectionError("down", request=request)
-        with mock.patch("media_list.integrations.tmdb_client.requests.get", side_effect=error):
+        with mock.patch("media_list.utils.http.requests.request", side_effect=error):
             message = self.fetch_movie(TMDBClient(access_token="SECRET"))
         self.assertEqual('Could not fetch the info for "Memento": ConnectionError from api.themoviedb.org', message)
 
@@ -73,7 +73,7 @@ class FetchErrorTests(TestCase):
         fetcher = ExternalMangaFetcher(
             self.manga, source=BakaApiSource(MockBakaApiRetriever()), image_retriever_class=ImageRetriever,
         )
-        with mock.patch("media_list.utils.image_retriever.requests.get", return_value=cover_response):
+        with mock.patch("media_list.utils.http.requests.request", return_value=cover_response):
             with self.assertLogs("media_list.data_fetchers.external_item_fetcher", level="WARNING"):
                 with self.assertRaises(ExternalItemFetchError) as context:
                     fetcher.fetch()
@@ -101,7 +101,7 @@ class FetchErrorTests(TestCase):
 
     def test_view_returns_the_message_as_a_502(self):
         url = "https://api.themoviedb.org/3/find/tt0209144"
-        with mock.patch("media_list.integrations.tmdb_client.requests.get", return_value=fake_response(url, 503)):
+        with mock.patch("media_list.utils.http.requests.request", return_value=fake_response(url, 503)):
             with self.assertLogs("media_list.data_fetchers.external_item_fetcher", level="WARNING"):
                 response = self.client.post(reverse("categories:movie:get_external_item", kwargs={"pk": self.movie.pk}))
         self.assertEqual(502, response.status_code)
