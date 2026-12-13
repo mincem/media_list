@@ -6,7 +6,7 @@ certifi==2026.11.20
     # via requests
 charset-normalizer==3.5.3
     # via requests
-django==5.2.19
+django==5.2.20
     # via
     #   -r requirements.in
     #   django-extra-views
@@ -32,8 +32,6 @@ pillow==13.0.0
 requests==2.34.2
     # via -r requirements.in
 sqlparse==0.6.1
-    # via django
-tzdata==2026.6 ; sys_platform == 'win32'
     # via django
 urllib3==2.8.0
     # via requests
