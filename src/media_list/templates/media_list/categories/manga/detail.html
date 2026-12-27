@@ -81,11 +81,17 @@
         </li>
       {% else %}
         <li class="md-column">
-          <b>Author(s):</b> {{ object.external_info.authors.all|join:", " }}
+          <b>Author(s):</b>
+          {% for author in object.external_info.authors.all %}
+            <span class="badge text-bg-info">{{ author }}</span>
+          {% endfor %}
         </li>
 
         <li class="md-column">
-          <b>Artist(s):</b> {{ object.external_info.artists.all|join:", " }}
+          <b>Artist(s):</b>
+          {% for artist in object.external_info.artists.all %}
+            <span class="badge text-bg-info">{{ artist }}</span>
+          {% endfor %}
         </li>
       {% endif %}
     {% endif %}
