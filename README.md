@@ -12,7 +12,24 @@ Manager for media lists
 
 ## Development
 
-* Run `pip install -r requirements-dev.txt` to also install the development tools (pylint, uv)
+* Run `pip install -r requirements-dev.txt` to also install the development tools (coverage, pylint, uv)
+
+### Test coverage
+
+Run the Django tests from `src` so coverage.py finds `.coveragerc`:
+
+```bash
+cd src
+python -m coverage run manage.py test
+python -m coverage report -m
+python -m coverage html
+```
+
+Open `src/htmlcov/index.html` and select **Classes** to see coverage by class.
+Click a class to inspect the lines the tests missed. The report covers the
+`media_list` application, excluding tests and migrations.
+
+The **Build and test** workflow also shows coverage by file in the GitHub Actions job summary.
 
 ### Dependencies
 

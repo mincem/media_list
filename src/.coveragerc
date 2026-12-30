@@ -1,0 +1,8 @@
+[run]
+source = media_list
+omit =
+    media_list/tests/*
+    media_list/migrations/*
+
+[report]
+skip_empty = True
