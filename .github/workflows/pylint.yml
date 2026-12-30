@@ -20,9 +20,11 @@ jobs:
       run: pip install -r requirements-dev.txt
     - name: Run pylint
       run: pylint --load-plugins pylint_django --django-settings-module=config.settings.production src/media_list
-    - name: Run tests
+    - name: Run tests with coverage
+      working-directory: src
       env:
         DJANGO_SETTINGS_MODULE: config.settings.production
       run: |
-        cd src
-        python manage.py test
+        python -m coverage run manage.py test
+        echo "### Django test coverage" >> "$GITHUB_STEP_SUMMARY"
+        python -m coverage report --format=markdown >> "$GITHUB_STEP_SUMMARY"
